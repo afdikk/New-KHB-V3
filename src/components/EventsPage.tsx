@@ -5,6 +5,8 @@ import { Search, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cmsService } from "../services/api";
 import { EventCard } from "./events/EventCard";
+import { PageHero } from "./shared/PageHero";
+import "../styles/pages-mobile.css";
 
 export default function EventsPage() {
   const [activeCategory, setActiveCategory] = useState("Semua");
@@ -69,26 +71,21 @@ export default function EventsPage() {
   return (
     <div className="pt-20 bg-white min-h-screen">
       {loading ? <HeroSectionSkeleton /> : (
-        <section className="py-20 bg-dark text-white relative overflow-hidden">
-          <div className="container-custom relative z-10">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl">
-              <p className="text-primary font-bold tracking-widest uppercase text-xs mb-4">Agenda Kegiatan</p>
-              <h1 className="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
-                {cmsData?.hero?.headline || "Events & Workshop."}
-              </h1>
-              <p className="text-lg text-slate-400 leading-relaxed max-w-2xl">
-                {cmsData?.hero?.sub_headline || "Ikuti berbagai kegiatan edukatif dan kolaboratif untuk mempercepat pertumbuhan bisnis UMKM Anda."}
-              </p>
-            </motion.div>
-          </div>
-        </section>
+        <PageHero
+          eyebrow="Agenda Kegiatan"
+          title={cmsData?.hero?.headline || "Events & Workshop."}
+          subtitle={
+            cmsData?.hero?.sub_headline ||
+            "Ikuti berbagai kegiatan edukatif dan kolaboratif untuk mempercepat pertumbuhan bisnis UMKM Anda."
+          }
+        />
       )}
 
-      <section className="sticky top-20 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-100 py-6">
+      <section className="khb-search-bar sticky top-20 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-100 py-6">
         <div className="container-custom">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             {loading ? <FilterPillsSkeleton /> : (
-              <div className="flex flex-wrap justify-center gap-3">
+              <div className="khb-filter-row flex flex-wrap justify-center gap-3">
                 {categories.map((cat) => (
                   <button
                     key={cat}

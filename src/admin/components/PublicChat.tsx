@@ -79,11 +79,14 @@ export function PublicChat({
   slug,
   compact = false,
   showHeader = true,
+  showHeroMark = true,
 }: {
   slug: string;
   compact?: boolean;
   /** Sembunyikan kepala chat bila induknya sudah punya header sendiri. */
   showHeader?: boolean;
+  /** Sembunyikan logo besar di sambutan bila induk sudah menampilkan logo. */
+  showHeroMark?: boolean;
 }) {
   const keys = useMemo(() => storageKeys(slug), [slug]);
 
@@ -125,6 +128,9 @@ export function PublicChat({
   }, [slug]);
 
   useEffect(() => {
+    // Layar sambutan (belum ada pesan) tidak perlu digulir ke bawah: di ponsel
+    // pendek hal itu memotong bagian atas sambutan.
+    if (messages.length === 0 && !sending) return;
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, sending]);
 
@@ -177,6 +183,11 @@ export function PublicChat({
     localStorage.removeItem(keys.conversation);
     setMessages([]);
   };
+
+  const canSubmitIdentity =
+    draftIdentity.name.trim().length >= 2 &&
+    isValidContact(draftIdentity.contact.trim()) &&
+    draftIdentity.consent;
 
   const submitIdentity = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -278,15 +289,40 @@ export function PublicChat({
       <div className={`pc-shell is-gate${compact ? ' is-compact' : ''}`} style={themeStyle}>
         <div className="pc-main">
           {showHeader ? (
-            <header className="pc-head">
-              <span className="pc-avatar" aria-hidden="true">K</span>
+            <header className="pc-head pc-head-app">
+              <span className="pc-avatar" aria-hidden="true">
+                <img src="/logoKHB2.png" alt="" className="pc-avatar-logo" />
+                <span className="pc-avatar-letter">K</span>
+              </span>
               <div className="pc-head-copy">
                 <strong>{boot?.assistant.name ?? 'Asisten Halal KHB'}</strong>
-                <span className="pc-status"><i></i> Online</span>
+                <span className="pc-status"><i></i> Online · balas cepat</span>
               </div>
             </header>
           ) : null}
           <div className="pc-gate">
+            {/* Sambutan bermerek — hanya tampil di ponsel (desktop tetap seperti semula). */}
+            <div className="pc-gate-hero">
+              <span className="pc-gate-hero-badge">
+                <i aria-hidden="true" /> Komunitas Halal Bandung
+              </span>
+              {showHeroMark ? (
+                <span className="pc-gate-hero-mark" aria-hidden="true">
+                  <img src="/logoKHB.png" alt="" />
+                </span>
+              ) : null}
+              <h1>Assalamu&rsquo;alaikum 👋</h1>
+              <p>
+                Saya {boot?.assistant.name ?? 'Asisten Halal KHB'}, siap bantu urusan sertifikasi halal
+                dan pembinaan UMKM Anda.
+              </p>
+              <div className="pc-gate-hero-chips" aria-hidden="true">
+                <span>Gratis</span>
+                <span>Pendamping PPH</span>
+                <span>Balas cepat</span>
+              </div>
+            </div>
+
             <div className="pc-gate-card">
               <span className="pc-gate-eyebrow">Sebelum mulai</span>
               <h2>Isi data diri dulu ya</h2>
@@ -295,8 +331,14 @@ export function PublicChat({
                 agar admin KHB bisa menindaklanjuti pertanyaan; percakapan juga tersimpan sebagai riwayat.
               </p>
               <form onSubmit={(event) => void submitIdentity(event)}>
-                <label className="settings-field">
-                  <span>Nama</span>
+                <label className="settings-field pc-field">
+                  <span className="pc-field-label">Nama</span>
+                  <span className="pc-field-ico" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <circle cx="10" cy="6.6" r="3.1" stroke="currentColor" strokeWidth="1.6" />
+                      <path d="M4.4 16.2c.5-3 2.9-4.6 5.6-4.6s5.1 1.6 5.6 4.6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                  </span>
                   <input
                     className="settings-input"
                     value={draftIdentity.name}
@@ -305,8 +347,13 @@ export function PublicChat({
                     autoComplete="name"
                   />
                 </label>
-                <label className="settings-field">
-                  <span>WhatsApp / Email</span>
+                <label className="settings-field pc-field">
+                  <span className="pc-field-label">WhatsApp / Email</span>
+                  <span className="pc-field-ico" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M5.2 2.8h2l1.1 3.2-1.5 1.2a10 10 0 0 0 5 5l1.2-1.5 3.2 1.1v2c0 1.1-.9 2-2 2A12.6 12.6 0 0 1 3.2 4.8c0-1.1.9-2 2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
+                  </span>
                   <input
                     className="settings-input"
                     value={draftIdentity.contact}
@@ -324,10 +371,26 @@ export function PublicChat({
                   <span>Saya setuju data ini digunakan untuk keperluan layanan KHB.</span>
                 </label>
                 {identityError ? <p className="pc-error">{identityError}</p> : null}
-                <button className="btn btn-primary" type="submit" disabled={registering}>
+                <button
+                  className={`btn btn-primary${canSubmitIdentity ? '' : ' is-idle'}`}
+                  type="submit"
+                  disabled={registering}
+                >
                   {registering ? 'Menyimpan…' : 'Mulai Chat'}
+                  <span className="pc-cta-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M4 10h11M10.5 5l5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
                 </button>
               </form>
+              <p className="pc-gate-note">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="4.4" y="8.6" width="11.2" height="8" rx="2.2" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M7.2 8.6V6.5a2.8 2.8 0 0 1 5.6 0v2.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                Data Anda tidak dibagikan ke pihak ketiga.
+              </p>
             </div>
           </div>
         </div>
@@ -398,10 +461,10 @@ export function PublicChat({
 
   // ── Layar percakapan ────────────────────────────────────────
   return (
-    <div className={`pc-shell${compact ? ' is-compact' : ''}`} style={themeStyle}>
+    <div className={`pc-shell${compact ? ' is-compact' : ''}${messages.length > 0 ? ' has-messages' : ''}`} style={themeStyle}>
       <div className="pc-main">
         {showHeader ? (
-          <header className="pc-head">
+          <header className="pc-head pc-head-app">
             <button
               type="button"
               className="pc-back"
@@ -412,10 +475,13 @@ export function PublicChat({
                 <path d="M12 4l-6 6 6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            <span className="pc-avatar" aria-hidden="true">K</span>
+            <span className="pc-avatar" aria-hidden="true">
+              <img src="/logoKHB2.png" alt="" className="pc-avatar-logo" />
+              <span className="pc-avatar-letter">K</span>
+            </span>
             <div className="pc-head-copy">
               <strong>{boot?.assistant.name ?? 'Asisten Halal KHB'}</strong>
-              <span className="pc-status"><i></i> Online</span>
+              <span className="pc-status"><i></i> Online · balas cepat</span>
             </div>
             <button type="button" className="pc-new" onClick={startNewChat} aria-label="Percakapan baru">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -437,14 +503,40 @@ export function PublicChat({
 
         <div className="pc-body">
           {loadingHistory ? <p className="pc-loading">Memuat riwayat…</p> : null}
-          {!loadingHistory && messages.length === 0 && theme ? (
-            <div className="pc-welcome" aria-hidden="true">
-              <Lottie
-                src={theme.welcomeLottie ?? theme.lottie ?? undefined}
-                autoplay
-                loop
-                style={{ width: 152, height: 152 }}
-              />
+          {!loadingHistory && messages.length === 0 ? (
+            <div className="pc-hello">
+              <div className="pc-hello-hero">
+                <span className="pc-hello-tag">
+                  <i aria-hidden="true" /> Asisten AI KHB
+                </span>
+                {theme ? (
+                  <div className="pc-hello-art" aria-hidden="true">
+                    <span className="pc-hello-glow" />
+                    <Lottie
+                      className="pc-hello-lottie"
+                      src={theme.welcomeLottie ?? theme.lottie ?? undefined}
+                      autoplay
+                      loop
+                    />
+                  </div>
+                ) : (
+                  <div className="pc-hello-art" aria-hidden="true">
+                    <span className="pc-hello-glow" />
+                    <span className="pc-hello-mark">K</span>
+                  </div>
+                )}
+                <h2>
+                  Halo, {identity.name.split(' ')[0]} 👋
+                </h2>
+                <p>
+                  Saya {boot?.assistant.name ?? 'Asisten Halal KHB'}. Tanyakan apa saja soal sertifikasi
+                  halal, self declare, atau pendampingan UMKM — saya jawab langsung.
+                </p>
+                <div className="pc-hello-chips" aria-hidden="true">
+                  <span><i />Online</span>
+                  <span>Berbasis dokumen KHB</span>
+                </div>
+              </div>
             </div>
           ) : null}
           {messages.map((message) => (

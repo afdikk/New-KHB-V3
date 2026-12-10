@@ -1,12 +1,43 @@
 import { motion, AnimatePresence } from "motion/react";
-import { User, Menu, X } from "lucide-react";
+import {
+  User,
+  Home,
+  Sparkles,
+  CalendarDays,
+  Library,
+  Images,
+  PhoneCall,
+  ArrowRight,
+  ArrowUpRight,
+} from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import "../styles/landing-mobile.css";
+
+/**
+ * Navigasi landing page KHB.
+ *
+ * Desktop: daftar tautan mendatar seperti sebelumnya.
+ * Ponsel : tombol hamburger yang beranimasi jadi X, membuka lembar menu berisi
+ *          ikon + keterangan singkat tiap halaman. Perubahan hanya berlaku di
+ *          bawah breakpoint `md` (lihat styles/landing-mobile.css).
+ */
+
+/** Ikon & keterangan tiap menu — membantu pengguna mengenali halaman. */
+const MENU_META: Record<string, { icon: typeof Home; desc: string }> = {
+  Home: { icon: Home, desc: "Beranda komunitas" },
+  Layanan: { icon: Sparkles, desc: "Konsultasi & pendampingan" },
+  Events: { icon: CalendarDays, desc: "Agenda & pelatihan" },
+  Repository: { icon: Library, desc: "Template & dokumen" },
+  Gallery: { icon: Images, desc: "Momen kegiatan" },
+  "Contact Us": { icon: PhoneCall, desc: "Hubungi admin KHB" },
+};
 
 export default function Navbar({ pages = [] }: { pages?: any[] }) {
   const location = useLocation();
   const [isJoined, setIsJoined] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isStuck, setIsStuck] = useState(false);
 
   // Helper to check if a specific page title exists. Bila CMS tidak tersedia
   // (pages kosong), semua menu bawaan tetap ditampilkan.
@@ -24,10 +55,35 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
     return () => window.removeEventListener("communityStatusChanged", checkStatus);
   }, []);
 
+  // Bilah jadi lebih pekat setelah halaman digulir.
+  useEffect(() => {
+    const onScroll = () => setIsStuck(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // Close menu when location changes
   useEffect(() => {
     setIsMenuOpen(false);
   }, [location]);
+
+  // Saat menu terbuka: kunci gulir halaman dan tutup dengan Escape.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    document.body.classList.add("khb-lock");
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.classList.remove("khb-lock");
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isMenuOpen]);
+
+  // Pastikan kunci gulir dilepas bila komponen dilepas saat menu masih terbuka.
+  useEffect(() => () => document.body.classList.remove("khb-lock"), []);
 
   const navLinks = [
     { name: "Home", href: "/", show: hasPage("Landing Page") },
@@ -36,13 +92,24 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
     { name: "Repository", href: "/repository", show: true },
     { name: "Gallery", href: "/galeri", show: hasPage("Galeri Komunitas") },
     { name: "Contact Us", href: "/kontak", show: hasPage("Kontak") },
-  ].filter(link => link.show);
+  ].filter((link) => link.show);
+
+  const isActive = (href: string) => location.pathname === href;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
-      <div className="container-custom py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 relative z-10">
-          <img src="/logoKHB.png" alt="KHB Bandung" className="h-8 md:h-10 w-auto" referrerPolicy="no-referrer" />
+    <nav
+      className={`khb-nav fixed top-0 left-0 right-0 z-50 md:border-b md:border-slate-100 md:bg-white/80 md:backdrop-blur-md ${
+        isStuck ? "is-stuck" : ""
+      }`}
+    >
+      <div className="container-custom khb-nav-inner flex items-center justify-between py-4">
+        <Link to="/" className="khb-nav-logo flex items-center gap-2 relative z-10">
+          <img
+            src="/logoKHB.png"
+            alt="KHB Bandung"
+            className="h-8 w-auto md:h-10"
+            referrerPolicy="no-referrer"
+          />
         </Link>
 
         {/* Desktop Nav */}
@@ -52,9 +119,7 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
               key={link.name}
               to={link.href}
               className={`text-sm font-medium transition-colors ${
-                location.pathname === link.href 
-                  ? "text-primary font-bold" 
-                  : "text-slate-600 hover:text-primary"
+                isActive(link.href) ? "text-primary font-bold" : "text-slate-600 hover:text-primary"
               }`}
             >
               {link.name}
@@ -62,53 +127,122 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-4 relative z-10">
+        <div className="flex items-center gap-3 relative z-10">
           {isJoined && (
-            <Link to="/profile" className="p-2 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
-              <User size={20} />
+            <Link to="/profile" className="khb-profile" aria-label="Profil saya">
+              <User size={19} />
             </Link>
           )}
 
-          {/* Mobile Menu Toggle */}
-          <button 
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="p-2 md:hidden text-slate-600 hover:text-primary transition-colors focus:outline-none"
-            aria-label="Toggle menu"
+          {/* Tombol menu ponsel: garis berubah jadi X saat terbuka. */}
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            className={`khb-burger md:hidden ${isMenuOpen ? "is-open" : ""}`}
+            aria-label={isMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="khb-mobile-menu"
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            <span className="khb-burger-lines" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Latar gelap: menutup menu saat diketuk. */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.button
+            type="button"
+            key="khb-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="khb-backdrop md:hidden"
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Tutup menu"
+            tabIndex={-1}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Lembar menu ponsel */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-b border-slate-100 overflow-hidden shadow-xl"
+            key="khb-sheet"
+            id="khb-mobile-menu"
+            initial={{ opacity: 0, y: -14, scaleY: 0.96 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -10, scaleY: 0.97 }}
+            transition={{ duration: 0.24, ease: [0.22, 0.85, 0.36, 1] }}
+            style={{ transformOrigin: "top center" }}
+            className="khb-sheet md:hidden"
           >
-            <div className="container-custom py-6 flex flex-col gap-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className={`text-lg font-bold py-2 transition-colors ${
-                    location.pathname === link.href ? "text-primary border-l-4 border-primary pl-4" : "text-slate-600 hover:text-primary pl-1"
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              ))}
-              {!isJoined && (
-                <Link to="/join-community" className="mt-4">
-                  <button className="w-full bg-primary text-white py-4 rounded-2xl font-bold shadow-lg shadow-primary/20">
-                    Join Community
-                  </button>
-                </Link>
-              )}
+            <div className="khb-sheet-label">
+              <span>Menu</span>
+              <i>Online</i>
             </div>
+
+            <ul className="khb-menu">
+              {navLinks.map((link, index) => {
+                const meta = MENU_META[link.name] ?? { icon: Home, desc: "" };
+                const Icon = meta.icon;
+                const active = isActive(link.href);
+                return (
+                  <motion.li
+                    key={link.name}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.03 + index * 0.035, duration: 0.22 }}
+                  >
+                    <Link
+                      to={link.href}
+                      className={`khb-mlink ${active ? "is-active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <span className="khb-mlink-ico" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span className="khb-mlink-copy">
+                        <span className="khb-mlink-title">{link.name}</span>
+                        <span className="khb-mlink-desc">{meta.desc}</span>
+                      </span>
+                      <ArrowRight className="khb-mlink-arrow" aria-hidden="true" />
+                    </Link>
+                  </motion.li>
+                );
+              })}
+            </ul>
+
+            <div className="khb-sheet-sep" />
+
+            {!isJoined ? (
+              <Link to="/join-community" className="block">
+                <button type="button" className="khb-cta">
+                  Join Community
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              </Link>
+            ) : (
+              <Link to="/profile" className="block">
+                <button type="button" className="khb-cta">
+                  Buka Profil Saya
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              </Link>
+            )}
+
+            <p className="khb-sheet-foot">
+              Butuh bantuan cepat?
+              <a href="https://wa.me/628122115404" target="_blank" rel="noreferrer">
+                Chat admin
+              </a>
+            </p>
           </motion.div>
         )}
       </AnimatePresence>

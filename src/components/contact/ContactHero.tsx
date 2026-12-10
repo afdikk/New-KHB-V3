@@ -18,7 +18,7 @@ export const ContactHero: React.FC<ContactHeroProps> = ({
   setActiveModal
 }) => {
   return (
-    <section className="relative h-[70vh] md:h-[85vh] w-full bg-dark overflow-hidden">
+    <section className="khb-contact-hero relative h-[70vh] md:h-[85vh] w-full bg-dark overflow-hidden">
       <AnimatePresence mode="wait">
         {cmsData?.slider && cmsData.slider.length > 0 ? (
           <motion.div

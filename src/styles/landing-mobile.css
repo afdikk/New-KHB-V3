@@ -1,0 +1,518 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   NAVBAR & MENU PONSEL — LANDING KHB
+   ──────────────────────────────────────────────────────────────────────────
+   Semua aturan di berkas ini dibatasi `max-width: 767px` (batas `md` Tailwind),
+   jadi tampilan desktop tidak berubah sama sekali.
+
+   Berkas ini hanya dipakai oleh Navbar landing page. Kelas berawalan `khb-`
+   dipilih agar tidak bentrok dengan gaya panel admin.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Bilah navigasi ────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .khb-nav {
+    /* Pengaman: sebagian halaman (mis. Kontak) punya elemen dekoratif yang
+       menonjol ke luar layar. Tanpa ini bilah ikut melebar beberapa piksel. */
+    max-width: 100vw;
+    overflow: visible;
+    background: rgba(255, 255, 255, .62);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid rgba(15, 23, 42, .055);
+    box-shadow: none;
+    transition: background .28s ease, box-shadow .28s ease, border-color .28s ease;
+  }
+  /* Saat halaman digulir, bilah sedikit lebih pekat dan muncul bayangan.
+     Tetap semi-transparan agar efek kaca buram terlihat. */
+  .khb-nav.is-stuck {
+    background: rgba(255, 255, 255, .80);
+    box-shadow: 0 8px 26px rgba(15, 23, 42, .07);
+    border-bottom-color: rgba(15, 23, 42, .06);
+  }
+  /* Garis aksen tipis di tepi atas — ciri visual yang konsisten dengan chat. */
+  .khb-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary, #16a34a) 0%,
+      #0d9488 52%,
+      #65a30d 100%
+    );
+    opacity: .9;
+  }
+
+  .khb-nav-inner {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .khb-nav-logo img {
+    height: 30px;
+    width: auto;
+    transition: height .22s ease;
+  }
+  .khb-nav.is-stuck .khb-nav-logo img {
+    height: 27px;
+  }
+
+  /* Tombol profil (bila sudah bergabung) */
+  .khb-profile {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: #fff;
+    color: var(--color-dark, #1e1b4b);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+  }
+  .khb-profile:active {
+    transform: scale(.94);
+  }
+}
+
+/* ── Tombol hamburger (morph jadi X) — hanya ponsel ────────────────────── */
+@media (max-width: 767px) {
+  .khb-burger {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .06);
+    transition: transform .16s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .khb-burger:active {
+    transform: scale(.93);
+  }
+  .khb-burger.is-open {
+    background: var(--color-primary, #16a34a);
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(22, 163, 74, .32);
+  }
+  .khb-burger-lines {
+    position: relative;
+    width: 18px;
+    height: 12px;
+  }
+  .khb-burger-lines span {
+    position: absolute;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    border-radius: 2px;
+    background: var(--color-dark, #1e1b4b);
+    transition: transform .32s cubic-bezier(.4, 0, .2, 1), opacity .18s ease,
+      width .26s ease, background .2s ease;
+  }
+  .khb-burger-lines span:nth-child(1) { top: 0; }
+  .khb-burger-lines span:nth-child(2) { top: 5px; width: 68%; }
+  .khb-burger-lines span:nth-child(3) { top: 10px; }
+  .khb-burger.is-open .khb-burger-lines span {
+    background: #fff;
+  }
+  .khb-burger.is-open .khb-burger-lines span:nth-child(1) {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .khb-burger.is-open .khb-burger-lines span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(.2);
+  }
+  .khb-burger.is-open .khb-burger-lines span:nth-child(3) {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+}
+
+/* ── Latar gelap di belakang menu ──────────────────────────────────────── */
+.khb-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  padding: 0;
+  background: rgba(15, 23, 42, .42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  cursor: default;
+}
+
+/* ── Lembar menu (turun dari bawah bilah) ──────────────────────────────── */
+.khb-sheet {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  max-height: calc(100dvh - 70px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbf9 100%);
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, .16), 0 2px 6px rgba(15, 23, 42, .05);
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: none;
+}
+.khb-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+/* Judul kecil di atas daftar menu. */
+.khb-sheet-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 10px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.khb-sheet-label i {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: none;
+  color: var(--color-primary, #16a34a);
+}
+.khb-sheet-label i::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: khb-pulse 2.4s ease-in-out infinite;
+}
+@keyframes khb-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.75); }
+}
+
+.khb-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Satu baris menu: ikon kotak, judul + keterangan, tanda panah. */
+.khb-mlink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  color: var(--color-dark, #1e1b4b);
+  transition: background .16s ease, border-color .16s ease, transform .14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.khb-mlink:active {
+  transform: scale(.985);
+  background: #f1f7f3;
+}
+.khb-mlink-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #f1f5f9;
+  color: #64748b;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.khb-mlink-ico svg {
+  width: 19px;
+  height: 19px;
+}
+.khb-mlink-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.khb-mlink-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -.15px;
+  line-height: 1.3;
+  color: var(--color-dark, #1e1b4b);
+}
+.khb-mlink-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #94a3b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.khb-mlink-arrow {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #cbd5e1;
+  transition: transform .16s ease, color .16s ease;
+}
+
+/* Halaman aktif: ikon berisi warna merek, judul tebal, latar hijau muda. */
+.khb-mlink.is-active {
+  background: linear-gradient(135deg, #f0fdf4 0%, #f7fef9 100%);
+  border-color: rgba(22, 163, 74, .22);
+}
+.khb-mlink.is-active .khb-mlink-ico {
+  background: linear-gradient(140deg, var(--color-primary, #16a34a) 0%, #15803d 100%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, .28);
+}
+.khb-mlink.is-active .khb-mlink-title {
+  font-weight: 700;
+  color: #15803d;
+}
+.khb-mlink.is-active .khb-mlink-arrow {
+  color: var(--color-primary, #16a34a);
+  transform: translateX(2px);
+}
+
+/* ── Pemisah & blok ajakan bergabung ──────────────────────────────────── */
+.khb-sheet-sep {
+  height: 1px;
+  margin: 12px 4px;
+  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, .09), transparent);
+}
+
+.khb-cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.15px;
+  color: #fff;
+  background-image: linear-gradient(135deg, var(--color-primary, #16a34a) 0%, #15803d 100%);
+  box-shadow: 0 12px 24px rgba(22, 163, 74, .30);
+  transition: transform .15s ease, box-shadow .15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.khb-cta:active {
+  transform: scale(.982);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, .24);
+}
+/* Kilau tipis yang menyapu tombol. */
+.khb-cta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -55%;
+  width: 42%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .34), transparent);
+  transform: skewX(-18deg);
+  transition: left .6s ease;
+  pointer-events: none;
+}
+.khb-cta:active::after {
+  left: 118%;
+}
+.khb-cta svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Baris kontak cepat di bawah tombol. */
+.khb-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+.khb-sheet-foot a {
+  color: #15803d;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Kunci gulir halaman saat menu terbuka. */
+body.khb-lock {
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO PONSEL
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  /* Jarak atas disesuaikan dengan tinggi bilah yang baru. */
+  .khb-hero {
+    padding-top: 92px;
+    padding-bottom: 48px;
+    background:
+      radial-gradient(80% 50% at 100% 0%, rgba(22, 163, 74, .09) 0%, rgba(22, 163, 74, 0) 62%),
+      linear-gradient(180deg, #f6faf7 0%, #ffffff 58%);
+  }
+
+  /* Badge kecil di atas judul. */
+  .khb-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px 6px 11px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(22, 163, 74, .18);
+    color: #15803d;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, .08);
+    margin-bottom: 14px;
+  }
+  .khb-hero-badge span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+    animation: khb-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Judul: ukuran & jarak baris disesuaikan untuk layar sempit. */
+  .khb-hero-title {
+    font-size: 30px;
+    line-height: 1.14;
+    letter-spacing: -.9px;
+    margin-bottom: 12px;
+  }
+
+  .khb-hero-sub {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: #64748b;
+    margin-bottom: 22px;
+  }
+
+  /* Tombol utama: gradien + bayangan berwarna, terasa seperti tombol app. */
+  .khb-hero-cta {
+    width: 100%;
+    height: 52px;
+    border-radius: 15px;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -.15px;
+    gap: 8px;
+    background-image: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    box-shadow: 0 12px 24px rgba(22, 163, 74, .28);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .khb-hero-cta:active {
+    transform: scale(.982);
+    box-shadow: 0 6px 16px rgba(22, 163, 74, .22);
+  }
+
+  /* Jarak CTA ke gambar: di ponsel mb-12 (48px) + gap grid terlalu lega. */
+  .khb-hero-actions {
+    margin-bottom: 0;
+  }
+  .khb-hero > .container-custom > div {
+    gap: 0;
+  }
+
+  /* Kartu gambar: rasio lebih pendek di ponsel agar tidak memakan layar. */
+  .khb-hero-media {
+    margin-top: 24px;
+    border-radius: 22px;
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, .14);
+  }
+
+  /* Kartu statistik mengambang: di ponsel diletakkan di dalam gambar. */
+  .khb-hero-stat {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid rgba(255, 255, 255, .7);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .khb-hero-stat b {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    color: #15803d;
+    line-height: 1;
+  }
+  .khb-hero-stat small {
+    display: block;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-top: 3px;
+  }
+
+  /* Placeholder gambar yang lebih sopan bila CMS belum mengisi. */
+  .khb-hero-empty {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 11.5px;
+    font-weight: 600;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(22, 163, 74, .10) 0%, rgba(22, 163, 74, 0) 62%),
+      #f1f5f3;
+  }
+  .khb-hero-empty svg {
+    width: 26px;
+    height: 26px;
+    opacity: .55;
+  }
+}
+/* Hormati preferensi gerak minimal. */
+@media (prefers-reduced-motion: reduce) {
+  .khb-burger,
+  .khb-burger-lines span,
+  .khb-mlink,
+  .khb-cta,
+  .khb-sheet-label i::before {
+    transition: none !important;
+    animation: none !important;
+  }
+  .khb-cta::after {
+    display: none;
+  }
+}

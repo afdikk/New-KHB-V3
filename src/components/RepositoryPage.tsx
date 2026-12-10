@@ -4,6 +4,8 @@ import { ChevronDown, Search, Plus } from "lucide-react";
 import { cmsService } from "../services/api";
 import { RepositorySkeleton } from "./shared/RepositorySkeletons";
 import { RepositoryItem } from "./repository/RepositoryItem";
+import { PageHero } from "./shared/PageHero";
+import "../styles/pages-mobile.css";
 
 export default function RepositoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,28 +66,26 @@ export default function RepositoryPage() {
   if (loading) return <RepositorySkeleton />;
 
   return (
-    <div className="pt-20 bg-slate-50 min-h-screen">
-      <section className="py-20 bg-dark text-white relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div className="max-w-2xl">
-              <p className="text-primary font-bold tracking-widest uppercase text-xs mb-4">Digital Assets</p>
-              <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">Digital Library.</h1>
-              <p className="text-lg text-slate-400">Pusat sumber daya digital KHB untuk mendukung pertumbuhan bisnis Anda.</p>
-            </div>
-            <div className="flex gap-4">
-              <Link to="/request-template" className="bg-primary text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-2 hover:bg-primary-dark transition-all shadow-lg shadow-primary/20">
-                <Plus size={20} /> Request Template
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="khb-page-shell pt-20 bg-slate-50 min-h-screen">
+      <PageHero
+        eyebrow="Digital Assets"
+        title={
+          <>
+            Digital <span className="text-primary">Library.</span>
+          </>
+        }
+        subtitle="Pusat sumber daya digital KHB untuk mendukung pertumbuhan bisnis Anda."
+        action={
+          <Link to="/request-template">
+            <Plus size={18} /> Request Template
+          </Link>
+        }
+      />
 
-      <section className="sticky top-20 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-100 py-6">
+      <section className="khb-search-bar sticky top-20 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-100 py-6">
         <div className="container-custom">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="flex gap-2 overflow-x-auto no-scrollbar w-full md:w-auto pb-2 md:pb-0">
+            <div className="khb-filter-row flex gap-2 overflow-x-auto no-scrollbar w-full md:w-auto pb-2 md:pb-0">
               {tabs.map(tab => (
                 <button
                   key={tab}

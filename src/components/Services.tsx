@@ -6,6 +6,8 @@ import { cmsService } from "../services/api";
 import { ServicesSkeleton } from "./shared/CommonSkeletons";
 import { ServiceCard } from "./services/ServiceCard";
 import { ConsultantModal } from "./services/ConsultantModal";
+import { PageHero } from "./shared/PageHero";
+import "../styles/pages-mobile.css";
 
 export default function Services() {
   const [showModal, setShowModal] = useState(false);
@@ -98,32 +100,41 @@ export default function Services() {
   ];
 
   return (
-    <div className="pt-20">
-      <section className="py-20 bg-dark text-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-primary/10 blur-[120px] rounded-full" />
-        <div className="container-custom relative z-10">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl">
-            <p className="text-primary font-bold tracking-widest uppercase text-xs mb-4">Layanan Kami</p>
-            <div className="mb-10 flex justify-between items-end">
-              <div className="relative group animate-float">
-                <div className="absolute -inset-4 bg-gradient-to-r from-primary via-secondary to-primary rounded-full opacity-30 blur-md animate-spin-slow" />
-                <div className="absolute -inset-1 bg-primary/20 rounded-full blur-2xl animate-pulse" />
-                <img src="/umkmKlinik.png" alt="UMKM Klinik" className="relative h-32 w-32 md:h-40 md:w-40 rounded-full object-cover shadow-2xl border-4 border-white/20 z-10" />
-              </div>
-            </div>
-            <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
-              {cmsData?.hero?.headline ? (
-                <>{cmsData.hero.headline.split(" untuk ")[0]} untuk <br /><span className="text-primary">{cmsData.hero.headline.split(" untuk ")[1]}</span></>
-              ) : (
-                <>Solusi Terpadu untuk <br /><span className="text-primary">Pertumbuhan Bisnis</span> Anda.</>
-              )}
-            </h1>
-            <p className="text-lg text-slate-400 leading-relaxed max-w-2xl">
-              {cmsData?.hero?.sub_headline || "Kami menyediakan berbagai layanan pendampingan profesional untuk memastikan bisnis UMKM Anda naik kelas, legal, dan terverifikasi halal."}
-            </p>
-          </motion.div>
+    <div className="khb-page-shell pt-20">
+      <PageHero
+        eyebrow="Layanan Kami"
+        title={
+          cmsData?.hero?.headline ? (
+            <>
+              {cmsData.hero.headline.split(" untuk ")[0]} untuk{" "}
+              <span className="text-primary">{cmsData.hero.headline.split(" untuk ")[1]}</span>
+            </>
+          ) : (
+            <>
+              Solusi Terpadu untuk <span className="text-primary">Pertumbuhan Bisnis</span> Anda.
+            </>
+          )
+        }
+        subtitle={
+          cmsData?.hero?.sub_headline ||
+          "Kami menyediakan berbagai layanan pendampingan profesional untuk memastikan bisnis UMKM Anda naik kelas, legal, dan terverifikasi halal."
+        }
+        action={
+          <Link to="/kontak" className="khb-page-hero-cta">
+            Hubungi Konsultan
+            <ArrowRight size={17} />
+          </Link>
+        }
+      >
+        {/* Logo UMKM Klinik sebagai penanda program. */}
+        <div className="khb-page-hero-badge">
+          <img src="/umkmKlinik.png" alt="UMKM Klinik" />
+          <div>
+            <strong>UMKM Klinik</strong>
+            <small>Program pendampingan KHB</small>
+          </div>
         </div>
-      </section>
+      </PageHero>
 
       <section className="py-24 bg-indigo-50/30 relative overflow-hidden">
         <div className="container-custom relative z-10">

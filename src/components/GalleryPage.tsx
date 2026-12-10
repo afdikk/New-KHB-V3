@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { cmsService } from "../services/api";
 import { GalleryImageCard } from "./gallery/GalleryImageCard";
 import { GalleryDetailModal } from "./gallery/GalleryDetailModal";
+import { PageHero } from "./shared/PageHero";
+import "../styles/pages-mobile.css";
 
 interface GalleryImage {
   id: string | number;
@@ -98,16 +100,16 @@ export default function GalleryPage() {
   if (loading) return <GalleryPageSkeleton />;
 
   return (
-    <div className="pt-20">
-      <section className="py-20 bg-green-50/30">
-        <div className="container-custom">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <p className="text-primary font-bold tracking-widest uppercase text-xs mb-4">Dokumentasi</p>
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-dark mb-6">{headerInfo.title}</h1>
-            <p className="text-lg text-slate-600">{headerInfo.subtitle}</p>
-          </div>
+    <div className="khb-page-shell pt-20">
+      <PageHero
+        eyebrow="Dokumentasi"
+        title={headerInfo.title}
+        subtitle={headerInfo.subtitle}
+      />
 
-          <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mb-12">
+      <section className="py-16 bg-green-50/30">
+        <div className="container-custom">
+          <div className="khb-filter-row flex flex-wrap justify-center gap-3 sm:gap-4 mb-12">
             {categories.map((cat) => (
               <button
                 key={cat}

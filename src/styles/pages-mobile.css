@@ -1,0 +1,325 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   HALAMAN DALAM — LANDING KHB (Layanan, Events, Repository, Gallery, Kontak)
+   ──────────────────────────────────────────────────────────────────────────
+   Kepala halaman memakai komponen `PageHero`. Berkas ini mengatur tampilannya
+   di desktop maupun ponsel, plus beberapa penyempurnaan kartu di ponsel.
+
+   Semua penyempurnaan ponsel dibatasi `max-width: 767px`, jadi tata letak
+   desktop tetap seperti sebelumnya.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Kepala halaman ────────────────────────────────────────────────────── */
+.khb-page-hero {
+  position: relative;
+  isolation: isolate;
+  padding: 72px 0 76px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(22, 163, 74, .30) 0%, rgba(22, 163, 74, 0) 58%),
+    radial-gradient(70% 100% at 0% 100%, rgba(79, 70, 229, .26) 0%, rgba(79, 70, 229, 0) 62%),
+    linear-gradient(150deg, #1e1b4b 0%, #16132f 62%, #0f0d24 100%);
+  overflow: hidden;
+}
+
+/* Sorot cahaya lembut yang bergerak pelan. */
+.khb-page-hero-glow {
+  position: absolute;
+  z-index: -1;
+  top: -120px;
+  right: -100px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 197, 94, .26) 0%, rgba(34, 197, 94, 0) 68%);
+  animation: khb-page-orb 14s ease-in-out infinite;
+}
+@keyframes khb-page-orb {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-26px, 30px, 0) scale(1.08); }
+}
+
+/* Kisi halus agar latar tidak terasa datar. */
+.khb-page-hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(70% 90% at 30% 10%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(70% 90% at 30% 10%, #000 0%, transparent 78%);
+  opacity: .7;
+}
+
+.khb-page-hero-row {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+@media (min-width: 768px) {
+  .khb-page-hero-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+}
+
+.khb-page-hero-copy {
+  max-width: 720px;
+}
+
+/* Label kecil: titik hijau + teks kapital. */
+.khb-page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 16px;
+  padding: 5px 13px 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: #86efac;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.khb-page-eyebrow i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, .22);
+  animation: khb-page-dot 2.4s ease-in-out infinite;
+}
+@keyframes khb-page-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.76); }
+}
+
+.khb-page-title {
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1.4px;
+  color: #fff;
+  margin: 0 0 14px;
+}
+/* Bagian judul yang diberi warna merek oleh pemanggil. */
+.khb-page-title .text-primary,
+.khb-page-title .text-secondary {
+  background-image: linear-gradient(120deg, #4ade80 0%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.khb-page-sub {
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(226, 232, 240, .74);
+  max-width: 62ch;
+  margin: 0;
+}
+
+.khb-page-hero-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex: none;
+}
+
+/* Tombol di kepala halaman: gradien merek. */
+.khb-page-hero-action a,
+.khb-page-hero-action button,
+.khb-page-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -.1px;
+  color: #fff;
+  background-image: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  box-shadow: 0 12px 26px rgba(22, 163, 74, .34);
+  transition: transform .15s ease, box-shadow .15s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.khb-page-hero-action a:active,
+.khb-page-hero-action button:active,
+.khb-page-hero-cta:active {
+  transform: scale(.98);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, .28);
+}
+
+/* Lencana program (mis. UMKM Klinik) di bawah teks kepala halaman. */
+.khb-page-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 22px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.khb-page-hero-badge img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, .22);
+  flex: none;
+}
+.khb-page-hero-badge strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+}
+.khb-page-hero-badge small {
+  display: block;
+  font-size: 10px;
+  color: rgba(226, 232, 240, .68);
+  line-height: 1.3;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PONSEL
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  .khb-page-hero {
+    padding: 84px 0 44px;
+    border-radius: 0 0 26px 26px;
+  }
+  .khb-page-hero-row {
+    gap: 20px;
+  }
+  .khb-page-eyebrow {
+    margin-bottom: 12px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 4.5px 11px 4.5px 9px;
+  }
+  .khb-page-title {
+    font-size: 28px;
+    letter-spacing: -.9px;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .khb-page-sub {
+    font-size: 13px;
+    line-height: 1.66;
+  }
+  .khb-page-hero-action {
+    width: 100%;
+  }
+  .khb-page-hero-action a,
+  .khb-page-hero-action button {
+    width: 100%;
+    padding: 15px 20px;
+    font-size: 14px;
+    border-radius: 15px;
+  }
+
+  /* Halaman dalam tidak perlu jarak atas 80px lagi karena kepala halaman
+     sudah memberi ruang untuk bilah navigasi. */
+  .khb-page-shell {
+    padding-top: 0;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PENYEMPURNAAN KARTU DI PONSEL
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+  /* Kartu umum: sudut lebih lembut + bayangan halus. */
+  .khb-card {
+    border-radius: 20px !important;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .03) !important;
+    border: 1px solid rgba(15, 23, 42, .05) !important;
+  }
+
+  /* Pil filter (kategori/tab): jadi baris yang bisa digeser, tidak melipat. */
+  .khb-filter-row {
+    display: flex;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 8px !important;
+    padding: 2px 16px 10px;
+    margin: 0 -16px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    justify-content: flex-start !important;
+  }
+  .khb-filter-row::-webkit-scrollbar {
+    display: none;
+  }
+  .khb-filter-row > button,
+  .khb-filter-row > a {
+    flex: none;
+    white-space: nowrap;
+    padding: 9px 16px !important;
+    border-radius: 999px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Bilah pencarian yang menempel: latar pekat agar terbaca di atas konten. */
+  .khb-search-bar {
+    padding: 10px 0 !important;
+    background: rgba(255, 255, 255, .92) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .khb-search-bar input {
+    height: 46px !important;
+    border-radius: 14px !important;
+    font-size: 16px !important; /* cegah iOS memperbesar halaman */
+  }
+
+  /* Kepala halaman tidak lagi memakai padding-top 80px pada wadahnya. */
+  .pt-20.khb-page-shell {
+    padding-top: 0 !important;
+  }
+
+  /* ── Halaman Kontak: hero gambar tinggi dikurangi di ponsel ── */
+  .khb-contact-hero {
+    height: 62vh !important;
+    min-height: 380px;
+    border-radius: 0 0 26px 26px;
+  }
+
+  /* Elemen dekoratif di halaman Kontak menonjol keluar layar dan membuat
+     halaman bisa digeser mendatar. Dipangkas hanya di ponsel. */
+  #contact-form,
+  .khb-contact-hero {
+    overflow: hidden;
+  }
+
+  /* ── Kepala halaman yang memakai latar terang (Galeri) ── */
+  .khb-page-hero + section {
+    padding-top: 26px;
+  }
+}
+
+/* Hormati preferensi gerak minimal. */
+@media (prefers-reduced-motion: reduce) {
+  .khb-page-hero-glow,
+  .khb-page-eyebrow i {
+    animation: none !important;
+  }
+}
