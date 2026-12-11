@@ -1,11 +1,11 @@
 import { motion, AnimatePresence } from "motion/react";
 import { GalleryPageSkeleton } from "./shared/GallerySkeletons";
+import { ImageIcon } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { cmsService } from "../services/api";
 import { GalleryImageCard } from "./gallery/GalleryImageCard";
 import { GalleryDetailModal } from "./gallery/GalleryDetailModal";
-import { PageHero } from "./shared/PageHero";
-import "../styles/pages-mobile.css";
+import "../styles/design-system.css";
 
 interface GalleryImage {
   id: string | number;
@@ -100,40 +100,55 @@ export default function GalleryPage() {
   if (loading) return <GalleryPageSkeleton />;
 
   return (
-    <div className="khb-page-shell pt-20">
-      <PageHero
-        eyebrow="Dokumentasi"
-        title={headerInfo.title}
-        subtitle={headerInfo.subtitle}
-      />
+    <div className="k-page">
+      <section className="k-pagehero">
+        <div className="k-wrap">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <span className="k-eyebrow k-eyebrow--light">
+              <i aria-hidden="true" /> Dokumentasi
+            </span>
+            <h1 className="k-h1">{headerInfo.title}</h1>
+            <p className="k-lead">{headerInfo.subtitle}</p>
+          </motion.div>
+        </div>
+      </section>
 
-      <section className="py-16 bg-green-50/30">
-        <div className="container-custom">
-          <div className="khb-filter-row flex flex-wrap justify-center gap-3 sm:gap-4 mb-12">
+      <div className="k-toolbar">
+        <div className="k-wrap">
+          <div className="k-filters" role="tablist" aria-label="Kategori galeri">
             {categories.map((cat) => (
               <button
                 key={cat}
+                type="button"
+                role="tab"
+                aria-selected={filter === cat}
                 onClick={() => setFilter(cat)}
-                className={`px-5 sm:px-8 py-2 sm:py-3 rounded-2xl font-bold transition-all text-xs sm:text-base ${
-                  filter === cat ? "bg-primary text-white shadow-lg shadow-primary/20" : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-100"
-                }`}
+                className={`k-filter${filter === cat ? " is-active" : ""}`}
               >
                 {cat}
               </button>
             ))}
           </div>
+        </div>
+      </div>
 
-          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            <AnimatePresence mode="popLayout">
-              {filteredImages.map((img) => (
-                <GalleryImageCard key={img.id} img={img} setSelectedImg={setSelectedImg} />
-              ))}
-            </AnimatePresence>
-          </motion.div>
-          
-          {filteredImages.length === 0 && (
-            <div className="text-center py-20">
-              <p className="text-slate-400 italic">Belum ada foto dalam kategori ini.</p>
+      <section className="k-section">
+        <div className="k-wrap">
+          {filteredImages.length > 0 ? (
+            <motion.div layout className="k-gallery-grid">
+              <AnimatePresence mode="popLayout">
+                {filteredImages.map((img) => (
+                  <GalleryImageCard key={img.id} img={img} setSelectedImg={setSelectedImg} />
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            <div className="k-empty">
+              <span className="k-empty-ico" aria-hidden="true">
+                <ImageIcon size={22} />
+              </span>
+              <strong>Belum ada foto</strong>
+              <p>Dokumentasi untuk kategori ini belum tersedia.</p>
             </div>
           )}
         </div>

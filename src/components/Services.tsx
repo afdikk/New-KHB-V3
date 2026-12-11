@@ -1,14 +1,18 @@
 import { motion } from "motion/react";
-import { ShieldCheck, Scale, Megaphone, Briefcase, Users, Zap, ArrowRight } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import { ShieldCheck, Scale, Megaphone, Briefcase, Users, Zap, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { cmsService } from "../services/api";
 import { ServicesSkeleton } from "./shared/CommonSkeletons";
-import { ServiceCard } from "./services/ServiceCard";
 import { ConsultantModal } from "./services/ConsultantModal";
-import { PageHero } from "./shared/PageHero";
-import "../styles/pages-mobile.css";
+import "../styles/design-system.css";
 
+/**
+ * Halaman Layanan.
+ *
+ * Tiga program unggulan sebagai kartu besar bernomor, lalu layanan ekosistem
+ * dalam kartu ringkas, ditutup ajakan konsultasi.
+ */
 export default function Services() {
   const [showModal, setShowModal] = useState(false);
   const [cmsData, setCmsData] = useState<{ hero: any; services: any[] } | null>(null);
@@ -16,31 +20,28 @@ export default function Services() {
 
   const consultants = [
     { name: "Admin Konsultasi 1", phone: "6281234567890", role: "Sertifikasi Halal & Legalitas" },
-    { name: "Admin Konsultasi 2", phone: "6289876543210", role: "Branding & Digital Marketing" }
+    { name: "Admin Konsultasi 2", phone: "6289876543210", role: "Branding & Digital Marketing" },
   ];
 
   const staticServices = [
     {
       title: "Sertifikasi Halal",
       desc: "Pendampingan menyeluruh mulai dari pendaftaran BPJPH, audit internal, hingga terbitnya sertifikat halal resmi.",
-      icon: <ShieldCheck size={32} />,
-      color: "bg-primary",
-      features: ["Pendampingan PPH", "Verifikasi Dokumen", "Sidang Fatwa"]
+      icon: <ShieldCheck size={24} />,
+      features: ["Pendampingan PPH", "Verifikasi Dokumen", "Sidang Fatwa"],
     },
     {
       title: "Legalitas Bisnis",
       desc: "Bantuan pengurusan izin usaha legal seperti NIB, IUMK, PIRT, dan regulasi bisnis lainnya untuk UMKM.",
-      icon: <Scale size={32} />,
-      color: "bg-secondary",
-      features: ["Pengurusan NIB", "Izin PIRT", "Konsultasi Hukum"]
+      icon: <Scale size={24} />,
+      features: ["Pengurusan NIB", "Izin PIRT", "Konsultasi Hukum"],
     },
     {
       title: "Halal Branding",
       desc: "Strategi pemasaran dan branding khusus untuk produk halal guna meningkatkan kepercayaan konsumen.",
-      icon: <Megaphone size={32} />,
-      color: "bg-indigo-500",
-      features: ["Digital Strategy", "Logo Design", "Market Analysis"]
-    }
+      icon: <Megaphone size={24} />,
+      features: ["Digital Strategy", "Logo Design", "Market Analysis"],
+    },
   ];
 
   useEffect(() => {
@@ -51,11 +52,7 @@ export default function Services() {
         if (servicePage) {
           const heroBlock = servicePage.content.find((c: any) => c.type === "hero");
           const featuresBlock = servicePage.content.find((c: any) => c.type === "features");
-
-          setCmsData({
-            hero: heroBlock?.data,
-            services: featuresBlock?.data?.items || []
-          });
+          setCmsData({ hero: heroBlock?.data, services: featuresBlock?.data?.items || [] });
         }
       } catch (error) {
         console.error("Services CMS fetch error:", error);
@@ -68,149 +65,174 @@ export default function Services() {
 
   if (loading) return <ServicesSkeleton />;
 
-  const mainServices = cmsData?.services.length ? cmsData.services.map((s, idx) => {
-    const parts = s.description.split("\n- ");
-    const desc = parts[0];
-    const features = parts.slice(1);
-    return {
-      title: s.title || staticServices[idx]?.title,
-      desc: desc || staticServices[idx]?.desc,
-      icon: staticServices[idx]?.icon || <ShieldCheck size={32} />,
-      color: staticServices[idx]?.color || "bg-primary",
-      features: features.length ? features : staticServices[idx]?.features
-    };
-  }) : staticServices;
+  const mainServices = cmsData?.services.length
+    ? cmsData.services.map((s: any, idx: number) => {
+        const parts = (s.description || "").split("\n- ");
+        return {
+          title: s.title || staticServices[idx]?.title,
+          desc: parts[0] || staticServices[idx]?.desc,
+          icon: staticServices[idx]?.icon || <ShieldCheck size={24} />,
+          features: parts.length > 1 ? parts.slice(1) : staticServices[idx]?.features,
+        };
+      })
+    : staticServices;
 
   const additionalServices = [
-    {
-      title: "Konsultasi Bisnis",
-      desc: "Sesi mentoring eksklusif dengan para ahli untuk mengoptimalkan operasional dan pertumbuhan bisnis Anda.",
-      icon: <Briefcase size={24} />
-    },
-    {
-      title: "Networking",
-      desc: "Akses ke komunitas pengusaha halal di Bandung untuk kolaborasi dan perluasan jaringan distribusi.",
-      icon: <Users size={24} />
-    },
-    {
-      title: "Akselerasi Digital",
-      desc: "Transformasi digital untuk UMKM agar siap bersaing di pasar online dan marketplace global.",
-      icon: <Zap size={24} />
-    }
+    { title: "Konsultasi Bisnis", desc: "Sesi mentoring eksklusif dengan para ahli untuk mengoptimalkan operasional dan pertumbuhan bisnis Anda.", icon: <Briefcase size={20} /> },
+    { title: "Networking", desc: "Akses ke komunitas pengusaha halal di Bandung untuk kolaborasi dan perluasan jaringan distribusi.", icon: <Users size={20} /> },
+    { title: "Akselerasi Digital", desc: "Transformasi digital untuk UMKM agar siap bersaing di pasar online dan marketplace global.", icon: <Zap size={20} /> },
   ];
 
+  const headline = cmsData?.hero?.headline;
+
   return (
-    <div className="khb-page-shell pt-20">
-      <PageHero
-        eyebrow="Layanan Kami"
-        title={
-          cmsData?.hero?.headline ? (
-            <>
-              {cmsData.hero.headline.split(" untuk ")[0]} untuk{" "}
-              <span className="text-primary">{cmsData.hero.headline.split(" untuk ")[1]}</span>
-            </>
-          ) : (
-            <>
-              Solusi Terpadu untuk <span className="text-primary">Pertumbuhan Bisnis</span> Anda.
-            </>
-          )
-        }
-        subtitle={
-          cmsData?.hero?.sub_headline ||
-          "Kami menyediakan berbagai layanan pendampingan profesional untuk memastikan bisnis UMKM Anda naik kelas, legal, dan terverifikasi halal."
-        }
-        action={
-          <Link to="/kontak" className="khb-page-hero-cta">
-            Hubungi Konsultan
-            <ArrowRight size={17} />
-          </Link>
-        }
-      >
-        {/* Logo UMKM Klinik sebagai penanda program. */}
-        <div className="khb-page-hero-badge">
-          <img src="/umkmKlinik.png" alt="UMKM Klinik" />
-          <div>
-            <strong>UMKM Klinik</strong>
-            <small>Program pendampingan KHB</small>
+    <div className="k-page">
+      {/* ── Kepala halaman ────────────────────────────────────── */}
+      <section className="k-pagehero">
+        <div className="k-wrap">
+          <div className="k-pagehero-row">
+            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              <span className="k-eyebrow k-eyebrow--light">
+                <i aria-hidden="true" /> Layanan Kami
+              </span>
+              <h1 className="k-h1">
+                {headline ? (
+                  <>
+                    {headline.split(" untuk ")[0]} untuk{" "}
+                    <span className="k-accent">{headline.split(" untuk ")[1] || ""}</span>
+                  </>
+                ) : (
+                  <>
+                    Solusi terpadu untuk <span className="k-accent">pertumbuhan bisnis</span> Anda.
+                  </>
+                )}
+              </h1>
+              <p className="k-lead">
+                {cmsData?.hero?.sub_headline ||
+                  "Pendampingan profesional agar UMKM Anda naik kelas, legal, dan terverifikasi halal."}
+              </p>
+
+              {/* Lencana program */}
+              <div className="k-program-badge">
+                <img src="/umkmKlinik.png" alt="UMKM Klinik" />
+                <div>
+                  <strong>UMKM Klinik</strong>
+                  <small>Program pendampingan KHB</small>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="k-pagehero-action"
+            >
+              <Link to="/kontak" className="k-btn k-btn--primary">
+                Hubungi Konsultan
+                <ArrowRight />
+              </Link>
+            </motion.div>
           </div>
         </div>
-      </PageHero>
+      </section>
 
-      {/* ══ LAYANAN UNGGULAN ══════════════════════════════════════════════ */}
-      <section className="khb-svc">
-        <div className="container-custom">
-          <div className="khb-svc-head">
-            <div>
-              <span className="khb-eyebrow">Program Unggulan</span>
-              <h2 className="khb-svc-title">Layanan Unggulan UMKM Klinik</h2>
-              <p className="khb-svc-sub">
-                Pilih program pendampingan yang paling relevan dengan fase pertumbuhan bisnis Anda
-                saat ini.
-              </p>
-            </div>
+      {/* ── Program unggulan ──────────────────────────────────── */}
+      <section className="k-section k-svc">
+        <div className="k-wrap">
+          <div className="k-head">
+            <span className="k-eyebrow">Program Unggulan</span>
+            <h2 className="k-h2">Layanan Unggulan UMKM Klinik</h2>
+            <p className="k-lead">
+              Pilih program pendampingan yang paling relevan dengan fase pertumbuhan bisnis Anda saat ini.
+            </p>
           </div>
 
-          <div className="khb-svc-grid">
+          <div className="k-svc-grid">
             {mainServices.map((service, idx) => (
-              <ServiceCard key={service.title} service={service} idx={idx} setShowModal={setShowModal} />
+              <motion.article
+                key={service.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ delay: Math.min(idx * 0.07, 0.24), duration: 0.4 }}
+                className={`k-card k-card--hover k-svc-card${idx === 0 ? " is-feature" : ""}`}
+              >
+                <div className="k-svc-top">
+                  <span className="k-ico k-ico--solid">{service.icon}</span>
+                  <span className="k-svc-num" aria-hidden="true">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3 className="k-h3">{service.title}</h3>
+                <p className="k-body">{service.desc}</p>
+                {service.features?.length ? (
+                  <ul className="k-svc-feats">
+                    {service.features.map((f: string) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Link to="/kontak" className="k-link k-svc-link">
+                  Konsultasi {service.title}
+                  <ArrowRight />
+                </Link>
+              </motion.article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ══ LAYANAN EKOSISTEM ═════════════════════════════════════════════ */}
-      <section className="khb-eco-section">
-        <div className="container-custom">
-          <div className="khb-svc-head">
-            <div>
-              <span className="khb-eyebrow">Ekosistem</span>
-              <h2 className="khb-svc-title">Layanan Ekosistem Lainnya</h2>
-              <p className="khb-svc-sub">
-                Pendukung pertumbuhan bisnis Anda di luar program utama — dari pendampingan strategi
-                sampai perluasan jaringan.
-              </p>
-            </div>
+      {/* ── Ekosistem ─────────────────────────────────────────── */}
+      <section className="k-section k-svc-eco">
+        <div className="k-wrap">
+          <div className="k-head">
+            <span className="k-eyebrow">Ekosistem</span>
+            <h2 className="k-h2">Layanan Ekosistem Lainnya</h2>
+            <p className="k-lead">
+              Pendukung pertumbuhan bisnis di luar program utama — dari strategi sampai jaringan.
+            </p>
           </div>
 
-          <div className="khb-eco-grid">
+          <div className="k-grid k-grid--3">
             {additionalServices.map((service, idx) => (
               <motion.div
                 key={service.title}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ delay: Math.min(idx * 0.08, 0.3), duration: 0.4 }}
-                className="khb-eco-card"
+                transition={{ delay: Math.min(idx * 0.07, 0.24), duration: 0.35 }}
+                className="k-card k-card--hover k-eco-mini"
               >
-                <div className="khb-eco-ico">{service.icon}</div>
-                <div>
-                  <h4>{service.title}</h4>
-                  <p>{service.desc}</p>
-                </div>
+                <span className="k-ico">{service.icon}</span>
+                <h3 className="k-h3">{service.title}</h3>
+                <p className="k-body">{service.desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-20 sm:py-24 bg-white">
-        <div className="container-custom">
-          <div className="khb-cta">
-            <span className="khb-cta-eyebrow">
+      {/* ── Ajakan konsultasi ─────────────────────────────────── */}
+      <section className="k-section">
+        <div className="k-wrap">
+          <div className="k-card--dark k-cta">
+            <span className="k-eyebrow k-eyebrow--light">
               <i aria-hidden="true" /> Konsultasi Gratis
             </span>
-            <h2>Butuh Arahan Khusus?</h2>
-            <p>
-              Ceritakan kondisi usaha Anda — tim pendamping KHB akan membantu memetakan langkah
-              berikutnya, dari legalitas sampai sertifikasi halal.
+            <h2 className="k-cta-title">Butuh Arahan Khusus?</h2>
+            <p className="k-cta-sub">
+              Ceritakan kondisi usaha Anda — tim pendamping KHB membantu memetakan langkah berikutnya,
+              dari legalitas sampai sertifikasi halal.
             </p>
-            <div className="khb-cta-actions">
-              <Link to="/kontak" className="khb-cta-primary">
+            <div className="k-cta-actions">
+              <Link to="/kontak" className="k-btn k-btn--primary">
                 Hubungi Konsultan Kami
-                <ArrowRight size={17} />
+                <ArrowRight />
               </Link>
-              <button type="button" onClick={() => setShowModal(true)} className="khb-cta-ghost">
+              <button type="button" onClick={() => setShowModal(true)} className="k-btn k-btn--glass">
                 Lihat Daftar Konsultan
+                <ArrowUpRight />
               </button>
             </div>
           </div>

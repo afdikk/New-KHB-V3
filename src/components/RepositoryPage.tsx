@@ -1,52 +1,36 @@
-import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
-import { ChevronDown, Search, Plus } from "lucide-react";
+import { Search, Plus, FolderOpen } from "lucide-react";
+import { useState, useEffect } from "react";
 import { cmsService } from "../services/api";
 import { RepositorySkeleton } from "./shared/RepositorySkeletons";
 import { RepositoryItem } from "./repository/RepositoryItem";
-import { PageHero } from "./shared/PageHero";
-import "../styles/pages-mobile.css";
+import "../styles/design-system.css";
 
+/**
+ * Halaman Repository — perpustakaan aset digital KHB.
+ *
+ * Kepala gelap ringkas, bilah tab yang menempel, lalu daftar aset.
+ */
 export default function RepositoryPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [cmsData, setCmsData] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const loadCms = async () => {
       try {
-        const posts = await cmsService.getPosts();
-        const repoItems = posts
-          .filter((p: any) => p.category === "Digital Library" || p.category === "Template")
-          .map(p => {
-            const content = p.content?.[0] || {};
-            
-            let itemType = "Other";
-            if (p.category === "Template") {
-              itemType = "Template";
-            } else {
-              const fmt = content.format || "File";
-              itemType = fmt.charAt(0).toUpperCase() + fmt.slice(1).toLowerCase();
-            }
-
-            return {
-              id: p.id,
-              title: p.title,
-              category: p.category,
-              type: itemType,
-              preview_url: content.featured_image || "https://picsum.photos/seed/repo/600/400",
-              download_url: content.cta?.[0]?.url || content.file_url || "#",
-              downloads: content.download_count || 0,
-              prints: content.print_count || 0,
-            };
-          })
-          .sort((a, b) => a.id - b.id);
-        setCmsData(repoItems);
+        const pages = await cmsService.getPages();
+        const repoPage = pages.find((p: any) => p.slug === "repository");
+        if (repoPage) {
+          const block = repoPage.content.find((c: any) => c.type === "templates" || c.type === "repository");
+          setCmsData(block?.data?.items || []);
+        }
       } catch (error) {
-        console.error("Repository fetch error:", error);
+        console.error("Repository CMS fetch error:", error);
       } finally {
         setLoading(false);
       }
@@ -54,85 +38,131 @@ export default function RepositoryPage() {
     loadCms();
   }, []);
 
-  const tabs: string[] = ["Semua", ...Array.from(new Set<string>(
-    cmsData?.map(item => item.type as string).filter(Boolean) || []
-  ))];
-  const filteredItems = cmsData?.filter(item => {
-    const matchesTab = activeTab === "Semua" || item.type.toLowerCase() === activeTab.toLowerCase();
-    const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
+  const items = cmsData || [];
+  const tabs = ["Semua", ...Array.from(new Set(items.map((i: any) => i.category).filter(Boolean)))];
+
+  const filtered = items.filter((item: any) => {
+    const matchesTab = activeTab === "Semua" || item.category === activeTab;
+    const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesTab && matchesSearch;
-  }) || [];
+  });
+
+  /** Unduh aset: buka tautan berkas bila ada. */
+  const handleDownload = (e: React.MouseEvent, item: any) => {
+    e.stopPropagation();
+    const url = item.file_url || item.download_url || item.preview_url;
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  /** Pratinjau: buka halaman detail aset. */
+  const handlePreview = (item: any) => {
+    navigate(`/repository/${item.id}`);
+  };
 
   if (loading) return <RepositorySkeleton />;
 
   return (
-    <div className="khb-page-shell pt-20 bg-slate-50 min-h-screen">
-      <PageHero
-        eyebrow="Digital Assets"
-        title={
-          <>
-            Digital <span className="text-primary">Library.</span>
-          </>
-        }
-        subtitle="Pusat sumber daya digital KHB untuk mendukung pertumbuhan bisnis Anda."
-        action={
-          <Link to="/request-template">
-            <Plus size={18} /> Request Template
-          </Link>
-        }
-      />
+    <div className="k-page">
+      {/* ── Kepala ────────────────────────────────────────────── */}
+      <section className="k-pagehero">
+        <div className="k-wrap">
+          <div className="k-pagehero-row">
+            <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              <span className="k-eyebrow k-eyebrow--light">
+                <i aria-hidden="true" /> Digital Assets
+              </span>
+              <h1 className="k-h1">
+                Digital <span className="k-accent">Library.</span>
+              </h1>
+              <p className="k-lead">
+                Pusat sumber daya digital KHB — template, panduan, dan dokumen pendukung usaha Anda.
+              </p>
+            </motion.div>
 
-      <section className="khb-search-bar sticky top-20 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-100 py-6">
-        <div className="container-custom">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="khb-filter-row flex gap-2 overflow-x-auto no-scrollbar w-full md:w-auto pb-2 md:pb-0">
-              {tabs.map(tab => (
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="k-pagehero-action"
+            >
+              <Link to="/request-template" className="k-btn k-btn--primary">
+                <Plus />
+                Request Template
+              </Link>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Tab & pencarian ───────────────────────────────────── */}
+      <div className="k-toolbar">
+        <div className="k-wrap">
+          <div className="k-toolbar-row">
+            <div className="k-filters" role="tablist" aria-label="Kategori aset">
+              {tabs.map((tab: any) => (
                 <button
                   key={tab}
-                  onClick={() => { setActiveTab(tab); setSearchParams({ tab }); }}
-                  className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${
-                    activeTab.toLowerCase() === tab.toLowerCase() ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-slate-500 hover:bg-slate-50"
-                  }`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  onClick={() => {
+                    setActiveTab(tab);
+                    setSearchParams({ tab });
+                  }}
+                  className={`k-filter${activeTab === tab ? " is-active" : ""}`}
                 >
                   {tab}
                 </button>
               ))}
             </div>
-            <div className="relative w-full md:w-80">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+
+            <div className="k-search">
+              <Search aria-hidden="true" />
               <input
-                type="text"
+                type="search"
                 placeholder="Cari aset digital..."
-                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl focus:border-primary outline-none transition-all text-sm"
+                aria-label="Cari aset digital"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="py-16">
-        <div className="container-custom">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {filteredItems.map(item => (
-              <RepositoryItem 
-                key={item.id} 
-                item={item} 
-                handleDownload={(e, i) => { e.stopPropagation(); window.open(i.download_url, "_blank"); }} 
-                onPreview={(i) => navigate(`/repository/${i.id}`)} 
-              />
-            ))}
-          </div>
-          {filteredItems.length === 0 && (
-            <div className="text-center py-20">
-              <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
-                <Search size={32} />
-              </div>
-              <h3 className="text-xl font-bold text-dark mb-2">Aset tidak ditemukan</h3>
-              <p className="text-slate-500">Coba gunakan kata kunci atau filter lain.</p>
-            </div>
-          )}
+      {/* ── Daftar aset ───────────────────────────────────────── */}
+      <section className="k-section k-events-list">
+        <div className="k-wrap">
+          <AnimatePresence mode="popLayout">
+            {filtered.length > 0 ? (
+              <motion.div layout className="k-grid k-grid--3">
+                {filtered.map((item: any) => (
+                  <motion.div
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.26 }}
+                  >
+                    <RepositoryItem
+                      item={item}
+                      handleDownload={handleDownload}
+                      onPreview={handlePreview}
+                    />
+                  </motion.div>
+                ))}
+              </motion.div>
+            ) : (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="k-empty">
+                <span className="k-empty-ico" aria-hidden="true">
+                  <FolderOpen size={22} />
+                </span>
+                <strong>Aset tidak ditemukan</strong>
+                <p>Coba gunakan kata kunci atau filter lain.</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
     </div>

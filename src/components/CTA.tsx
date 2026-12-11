@@ -1,41 +1,35 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import "../styles/sections.css";
+import "../styles/design-system.css";
 
-/**
- * Ajakan bertindak penutup beranda.
- *
- * Kartu gelap dengan kisi halus dan dua sorot merek; tombol utama bergradien.
- */
+/** Ajakan bertindak penutup beranda: kartu gelap dengan dua tombol. */
 export default function CTA() {
   return (
-    <section className="py-20 sm:py-24">
-      <div className="container-custom">
+    <section className="k-section k-cta-section">
+      <div className="k-wrap">
         <motion.div
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="khb-cta"
+          transition={{ duration: 0.45 }}
+          className="k-card--dark k-cta"
         >
-          <span className="khb-cta-eyebrow">
+          <span className="k-eyebrow k-eyebrow--light">
             <i aria-hidden="true" /> Gabung Sekarang
           </span>
-
-          <h2>Siap Kembangkan Bisnis Halal Anda?</h2>
-          <p>
+          <h2 className="k-cta-title">Siap Kembangkan Bisnis Halal Anda?</h2>
+          <p className="k-cta-sub">
             Bergabunglah bersama ribuan pengusaha lainnya di Bandung dalam ekosistem ekonomi halal
             yang suportif dan profesional.
           </p>
-
-          <div className="khb-cta-actions">
-            <Link to="/layanan" className="khb-cta-primary">
+          <div className="k-cta-actions">
+            <Link to="/layanan" className="k-btn k-btn--primary">
               Lihat Detail Layanan
-              <ArrowRight size={17} />
+              <ArrowRight />
             </Link>
-            <Link to="/kontak" className="khb-cta-ghost">
-              <MessageCircle size={17} />
+            <Link to="/kontak" className="k-btn k-btn--glass">
+              <MessageCircle />
               Hubungi Komunitas
             </Link>
           </div>

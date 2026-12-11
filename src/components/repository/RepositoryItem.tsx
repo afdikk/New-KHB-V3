@@ -1,5 +1,6 @@
 import React from "react";
-import { Download, Monitor, Printer, FileText, Video, Image as ImageIcon, CreditCard, Layout } from "lucide-react";
+import { Download, Printer, FileText, Video, Image as ImageIcon, CreditCard, Layout, Monitor, Eye } from "lucide-react";
+import "../../styles/design-system.css";
 
 interface RepositoryItemProps {
   item: any;
@@ -7,67 +8,68 @@ interface RepositoryItemProps {
   onPreview: (item: any) => void;
 }
 
+/** Kartu satu aset digital di halaman Repository. */
 export const RepositoryItem: React.FC<RepositoryItemProps> = ({ item, handleDownload, onPreview }) => {
   const getIcon = (type: string) => {
-    switch (type.toLowerCase()) {
-      case "template": return <Layout size={18} />;
-      case "video": return <Video size={18} />;
-      case "image": return <ImageIcon size={18} />;
-      case "document": return <FileText size={18} />;
-      default: return <Monitor size={18} />;
+    switch ((type || "").toLowerCase()) {
+      case "template":
+        return <Layout size={14} />;
+      case "video":
+        return <Video size={14} />;
+      case "image":
+        return <ImageIcon size={14} />;
+      case "document":
+        return <FileText size={14} />;
+      default:
+        return <Monitor size={14} />;
     }
   };
 
   return (
-    <div 
-      onClick={() => onPreview(item)}
-      className="group bg-white rounded-[2rem] border border-slate-100 p-6 hover:shadow-2xl hover:shadow-slate-200 transition-all duration-500 cursor-pointer"
-    >
-      <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-100 mb-6">
-        <img 
-          src={item.preview_url} 
-          alt={item.title} 
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+    <div className="k-card k-card--hover k-repo" onClick={() => onPreview(item)}>
+      <div className="k-repo-media">
+        {item.preview_url ? (
+          <img src={item.preview_url} alt={item.title} referrerPolicy="no-referrer" loading="lazy" />
+        ) : (
+          <span className="k-repo-noimg" aria-hidden="true">
+            <FileText size={24} />
+          </span>
+        )}
+        <span className="k-repo-type">
           {getIcon(item.type)}
           {item.type}
-        </div>
+        </span>
         {item.is_premium && (
-          <div className="absolute top-3 right-3 bg-amber-400 text-white p-1.5 rounded-full shadow-lg">
-            <CreditCard size={12} fill="currentColor" />
-          </div>
+          <span className="k-repo-premium" title="Aset premium">
+            <CreditCard size={12} />
+          </span>
         )}
-        <div className="absolute inset-0 bg-dark/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <button className="bg-white text-dark px-5 py-2 rounded-xl font-bold text-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-            Preview Detail
-          </button>
-        </div>
+        <span className="k-repo-hover" aria-hidden="true">
+          <Eye size={15} />
+          Preview
+        </span>
       </div>
 
-      <div className="space-y-4">
-        <div>
-          <h3 className="font-bold text-dark group-hover:text-primary transition-colors line-clamp-1">{item.title}</h3>
-          <p className="text-xs text-slate-400 mt-1 uppercase font-bold tracking-widest">{item.category}</p>
-        </div>
+      <div className="k-repo-body">
+        <h3>{item.title}</h3>
+        <span className="k-repo-cat">{item.category}</span>
 
-        <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5 text-slate-400 text-[10px] font-bold">
-              <Download size={12} />
-              {item.downloads || 0}
-            </div>
-            <div className="flex items-center gap-1.5 text-slate-400 text-[10px] font-bold">
-              <Printer size={12} />
-              {item.prints || 0}
-            </div>
+        <div className="k-repo-foot">
+          <div className="k-repo-stats">
+            <span>
+              <Download size={12} /> {item.downloads || 0}
+            </span>
+            <span>
+              <Printer size={12} /> {item.prints || 0}
+            </span>
           </div>
-          <button 
+          <button
+            type="button"
+            className="k-repo-dl"
+            aria-label={`Unduh ${item.title}`}
             onClick={(e) => handleDownload(e, item)}
-            className="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-primary hover:text-white flex items-center justify-center transition-all"
           >
-            <Download size={18} />
+            <Download size={16} />
           </button>
         </div>
       </div>

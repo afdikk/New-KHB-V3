@@ -9,21 +9,21 @@ import {
   PhoneCall,
   ArrowRight,
   ArrowUpRight,
+  Menu,
+  X,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "../styles/landing-mobile.css";
+import "../styles/design-system.css";
 
 /**
- * Navigasi landing page KHB.
+ * Navigasi halaman pengguna KHB.
  *
- * Desktop: daftar tautan mendatar seperti sebelumnya.
- * Ponsel : tombol hamburger yang beranimasi jadi X, membuka lembar menu berisi
- *          ikon + keterangan singkat tiap halaman. Perubahan hanya berlaku di
- *          bawah breakpoint `md` (lihat styles/landing-mobile.css).
+ * Desktop: tautan mendatar di dalam bilah kaca yang memadat saat digulir.
+ * Ponsel : lembar menu turun dari bilah, dengan kepala merek dan kartu ajakan.
  */
 
-/** Ikon & keterangan tiap menu — membantu pengguna mengenali halaman. */
 const MENU_META: Record<string, { icon: typeof Home; desc: string }> = {
   Home: { icon: Home, desc: "Beranda komunitas" },
   Layanan: { icon: Sparkles, desc: "Konsultasi & pendampingan" },
@@ -39,23 +39,16 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
 
-  // Helper to check if a specific page title exists. Bila CMS tidak tersedia
-  // (pages kosong), semua menu bawaan tetap ditampilkan.
   const hasPage = (title: string) =>
     pages.length === 0 || pages.some((p: any) => p.title?.toLowerCase() === title.toLowerCase());
 
   useEffect(() => {
-    const checkStatus = () => {
-      const status = localStorage.getItem("isJoinedCommunity") === "true";
-      setIsJoined(status);
-    };
-
+    const checkStatus = () => setIsJoined(localStorage.getItem("isJoinedCommunity") === "true");
     checkStatus();
     window.addEventListener("communityStatusChanged", checkStatus);
     return () => window.removeEventListener("communityStatusChanged", checkStatus);
   }, []);
 
-  // Bilah jadi lebih pekat setelah halaman digulir.
   useEffect(() => {
     const onScroll = () => setIsStuck(window.scrollY > 8);
     onScroll();
@@ -63,12 +56,10 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menu when location changes
   useEffect(() => {
     setIsMenuOpen(false);
   }, [location]);
 
-  // Saat menu terbuka: kunci gulir halaman dan tutup dengan Escape.
   useEffect(() => {
     if (!isMenuOpen) return;
     document.body.classList.add("khb-lock");
@@ -82,7 +73,6 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
     };
   }, [isMenuOpen]);
 
-  // Pastikan kunci gulir dilepas bila komponen dilepas saat menu masih terbuka.
   useEffect(() => () => document.body.classList.remove("khb-lock"), []);
 
   const navLinks = [
@@ -103,7 +93,7 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
       }`}
     >
       <div className="container-custom khb-nav-inner flex items-center justify-between py-4">
-        <Link to="/" className="khb-nav-logo flex items-center gap-2 relative z-10">
+        <Link to="/" className="khb-nav-logo flex items-center gap-2.5 relative z-10">
           <img
             src="/logo-k.png"
             alt="KHB Bandung"
@@ -118,29 +108,35 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              to={link.href}
-              className={`text-sm font-medium transition-colors ${
-                isActive(link.href) ? "text-primary font-bold" : "text-slate-600 hover:text-primary"
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
+        {/* Navigasi desktop */}
+        <div className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.name}
+                to={link.href}
+                className={`khb-toplink${active ? " is-active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-3 relative z-10">
-          {isJoined && (
+        <div className="flex items-center gap-2.5 relative z-10">
+          {isJoined ? (
             <Link to="/profile" className="khb-profile" aria-label="Profil saya">
-              <User size={19} />
+              <User size={18} />
+            </Link>
+          ) : (
+            <Link to="/join-community" className="khb-toplink-cta hidden md:inline-flex">
+              Gabung
+              <ArrowUpRight size={15} />
             </Link>
           )}
 
-          {/* Tombol menu ponsel: garis berubah jadi X saat terbuka. */}
           <button
             type="button"
             onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -158,7 +154,6 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
         </div>
       </div>
 
-      {/* Latar gelap: menutup menu saat diketuk. */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.button
@@ -176,7 +171,6 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
         )}
       </AnimatePresence>
 
-      {/* Lembar menu ponsel */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
@@ -189,7 +183,6 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
             style={{ transformOrigin: "top center" }}
             className="khb-sheet md:hidden"
           >
-            {/* Kepala lembar: identitas komunitas + status. */}
             <div className="khb-sheet-head">
               <span className="khb-sheet-mark" aria-hidden="true">
                 <img src="/logo-k.png" alt="" />
@@ -206,9 +199,7 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
                 onClick={() => setIsMenuOpen(false)}
                 aria-label="Tutup menu"
               >
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
+                <X size={16} />
               </button>
             </div>
 
@@ -249,7 +240,6 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
               })}
             </ul>
 
-            {/* Ajakan bergabung: kartu gelap dengan label kecil. */}
             <div className="khb-sheet-join">
               <span className="khb-sheet-join-tag">
                 <i aria-hidden="true" /> Gratis

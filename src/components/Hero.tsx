@@ -1,10 +1,18 @@
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { cmsService } from "../services/api";
 import { Skeleton } from "./shared/Skeleton";
+import "../styles/design-system.css";
 
+/**
+ * Kepala beranda.
+ *
+ * Pita gelap selebar layar dengan kisi halus dan orb cahaya. Di atasnya:
+ * label, judul besar, deskripsi, dua tombol, dan deretan bukti sosial.
+ * Sisi kanan menampilkan gambar (bila ada) atau panel "kartu proses".
+ */
 export default function Hero() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [cmsData, setCmsData] = useState<{
@@ -17,13 +25,19 @@ export default function Hero() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const images = (loading || !cmsData) ? [] : (cmsData?.backgroundImages?.length 
-    ? cmsData.backgroundImages 
-    : (cmsData?.backgroundImage ? [cmsData.backgroundImage] : []));
+  const images =
+    loading || !cmsData
+      ? []
+      : cmsData?.backgroundImages?.length
+        ? cmsData.backgroundImages
+        : cmsData?.backgroundImage
+          ? [cmsData.backgroundImage]
+          : [];
 
   const staticData = {
     headline: "KHB On Clinic: Business Growth",
-    subheadline: "Akselerasi UMKM Anda melalui konsultasi bisnis mendalam, pendampingan legalitas NIB & PIRT, serta percepatan Sertifikasi Halal yang kredibel."
+    subheadline:
+      "Akselerasi UMKM Anda melalui konsultasi bisnis mendalam, pendampingan legalitas NIB & PIRT, serta percepatan Sertifikasi Halal yang kredibel.",
   };
 
   useEffect(() => {
@@ -33,14 +47,14 @@ export default function Hero() {
         const landingPage = pages.find((p: any) => p.slug === "landing-page");
         if (landingPage) {
           const heroBlock = landingPage.content.find((c: any) => c.type === "hero");
-          if (heroBlock && heroBlock.data) {
+          if (heroBlock?.data) {
             setCmsData({
               headline: heroBlock.data.headline,
               subheadline: heroBlock.data.sub_headline ?? heroBlock.data.subheadline ?? "",
               sub_headline: heroBlock.data.sub_headline,
               backgroundImage: heroBlock.data.background_image,
               backgroundImages: heroBlock.data.background_images || [],
-              stats: heroBlock.data.stats
+              stats: heroBlock.data.stats,
             });
           }
         }
@@ -53,137 +67,130 @@ export default function Hero() {
     loadCms();
 
     const interval = setInterval(() => {
-      if (images.length > 1) {
-        setCurrentIndex((prev) => (prev + 1) % images.length);
-      }
+      if (images.length > 1) setCurrentIndex((prev) => (prev + 1) % images.length);
     }, 5000);
     return () => clearInterval(interval);
   }, [images.length]);
 
+  const headline = cmsData?.headline || staticData.headline;
+  const sub = cmsData?.sub_headline || staticData.subheadline;
+
+  // Kata terakhir judul diberi aksen gradien.
+  const words = headline.trim().split(" ");
+  const headLead = words.slice(0, -2).join(" ");
+  const headAccent = words.slice(-2).join(" ");
+
   return (
-    <section className="khb-hero pt-32 pb-20 overflow-hidden bg-gradient-to-b from-slate-50 to-white">
-      <div className="container-custom">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+    <section className="k-hero">
+      <div className="k-wrap">
+        <div className="k-hero-grid">
+          {/* ── Teks ─────────────────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55 }}
+            className="k-hero-copy"
           >
-            <div className="khb-hero-badge flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold mb-6 w-fit">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              Keluarga Selamanya
-            </div>
-            
-            <h1 className="khb-hero-title text-4xl sm:text-5xl md:text-7xl font-extrabold text-dark leading-[1.1] mb-6">
+            <span className="k-eyebrow k-eyebrow--light">
+              <i aria-hidden="true" /> Keluarga Selamanya
+            </span>
+
+            <h1 className="k-h1 k-hero-title">
               {loading ? (
-                <div className="space-y-4">
-                  <Skeleton className="h-16 w-full" />
-                  <Skeleton className="h-16 w-3/4" />
-                </div>
+                <>
+                  <Skeleton className="mb-3 h-14 w-full rounded-xl" />
+                  <Skeleton className="h-14 w-3/4 rounded-xl" />
+                </>
               ) : (
-                cmsData?.headline || staticData.headline
+                <>
+                  {headLead} <span className="k-accent">{headAccent}</span>
+                </>
               )}
             </h1>
-            
-            <div className="mb-8">
-              {loading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                </div>
-              ) : (
-                <p className="khb-hero-sub text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
-                  {cmsData?.sub_headline || staticData.subheadline}
-                </p>
-              )}
-            </div>
-            
-            <div className="khb-hero-actions flex flex-col sm:flex-row gap-4 mb-12">
-              {loading ? (
-                <>
-                  <Skeleton className="h-14 w-44 rounded-xl" />
-                </>
-              ) : (
-                <>
-                  <Link to="/layanan" className="w-full sm:w-auto">
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="khb-hero-cta w-full bg-primary text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center sm:justify-start gap-2 shadow-lg shadow-primary/20 hover:bg-primary-dark transition-all text-sm sm:text-base"
-                    >
-                      Konsultasi Sekarang
-                      <ArrowRight size={20} />
-                    </motion.button>
-                  </Link>
-                </>
-              )}
+
+            {loading ? (
+              <Skeleton className="mb-6 h-5 w-5/6 rounded-lg" />
+            ) : (
+              <p className="k-lead k-hero-lead">{sub}</p>
+            )}
+
+            <div className="k-hero-actions">
+              <Link to="/layanan" className="k-btn k-btn--primary">
+                Konsultasi Sekarang
+                <ArrowRight />
+              </Link>
+              <Link to="/join-community" className="k-btn k-btn--glass">
+                Gabung Komunitas
+                <ArrowUpRight />
+              </Link>
             </div>
 
-
+            {/* Bukti sosial ringkas */}
+            <div className="k-hero-proof">
+              <div>
+                <strong>{cmsData?.stats?.[0]?.value || "1.200+"}</strong>
+                <span>{cmsData?.stats?.[0]?.label || "Sertifikat Halal"}</span>
+              </div>
+              <div className="k-hero-proof-sep" aria-hidden="true" />
+              <div>
+                <strong>6 Tahap</strong>
+                <span>Pendampingan PPH</span>
+              </div>
+              <div className="k-hero-proof-sep" aria-hidden="true" />
+              <div>
+                <strong>Gratis</strong>
+                <span>Untuk UMKM binaan</span>
+              </div>
+            </div>
           </motion.div>
 
+          {/* ── Visual ───────────────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative"
+            transition={{ duration: 0.55, delay: 0.12 }}
+            className="k-hero-visual"
           >
-            <div className="khb-hero-media relative z-10 rounded-[3rem] overflow-hidden shadow-2xl aspect-[4/5] lg:aspect-auto lg:h-[600px] bg-slate-200">
+            <div className="k-hero-media">
               {loading ? (
-                <Skeleton className="w-full h-full rounded-none" />
+                <Skeleton className="h-full w-full rounded-none" />
+              ) : images.length > 0 ? (
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={currentIndex}
+                    src={images[currentIndex]}
+                    alt="Kegiatan Komunitas Halal Bandung"
+                    initial={{ opacity: 0, scale: 1.06 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.7 }}
+                    referrerPolicy="no-referrer"
+                  />
+                </AnimatePresence>
               ) : (
-                <>
-                  {images.length > 0 ? (
-                    <AnimatePresence mode="wait">
-                      <motion.img
-                        key={currentIndex}
-                        src={images[currentIndex]}
-                        alt="Business Growth"
-                        initial={{ opacity: 0, scale: 1.1 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.8 }}
-                        className="w-full h-full object-cover relative z-10"
-                        referrerPolicy="no-referrer"
-                      />
-                    </AnimatePresence>
-                  ) : (
-                    <div className="khb-hero-empty w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <rect x="3" y="4.5" width="18" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-                        <circle cx="8.5" cy="10" r="1.6" stroke="currentColor" strokeWidth="1.4" />
-                        <path d="M4 17l4.8-4.3a1.8 1.8 0 0 1 2.4 0L20 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                      </svg>
-                      Gambar belum tersedia
-                    </div>
-                  )}
-                </>
+                /* Tanpa gambar: panel ringkasan proses. */
+                <div className="k-hero-panel">
+                  <span className="k-hero-panel-tag">
+                    <Sparkles size={13} /> Alur Pendampingan
+                  </span>
+                  <ul>
+                    {[
+                      "Pendaftaran pelaku usaha",
+                      "Pendampingan PPH",
+                      "Verifikasi BPJPH",
+                      "Sidang komite fatwa",
+                      "Sertifikat halal terbit",
+                    ].map((step, index) => (
+                      <li key={step}>
+                        <span>{String(index + 1).padStart(2, "0")}</span>
+                        <em>{step}</em>
+                        <CheckCircle2 aria-hidden="true" />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              
-              <div className="absolute inset-0 bg-gradient-to-t from-dark/40 to-transparent pointer-events-none z-20" />
-
-              {/* Kartu statistik: hanya bila ada gambar, agar tidak mengambang
-                  di atas placeholder kosong. Di desktop posisinya di luar kartu. */}
-              {images.length > 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 }}
-                  className="khb-hero-stat hidden sm:flex absolute -left-6 bottom-12 bg-white p-6 rounded-[2rem] shadow-xl z-40 border border-slate-100 flex-col"
-                >
-                  <b className="text-2xl font-extrabold text-primary">
-                    {cmsData?.stats?.[0]?.value || "1,200+"}
-                  </b>
-                  <small className="text-[10px] font-bold text-slate-500 tracking-widest uppercase">
-                    {cmsData?.stats?.[0]?.label || "Sertifikat Halal"}
-                  </small>
-                </motion.div>
-              ) : null}
             </div>
-            
-            {/* Background elements */}
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-secondary/10 rounded-full blur-3xl" />
           </motion.div>
         </div>
       </div>
