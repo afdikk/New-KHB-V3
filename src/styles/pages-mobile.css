@@ -166,35 +166,61 @@
 .khb-page-hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
-  margin-top: 22px;
-  padding: 8px 16px 8px 8px;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 12px 28px 12px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .08);
-  border: 1px solid rgba(255, 255, 255, .16);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, .14);
+  border: 1.5px solid rgba(255, 255, 255, .3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 30px rgba(4, 32, 18, .28),
+    0 0 0 1px rgba(255, 255, 255, .08) inset;
 }
 .khb-page-hero-badge img {
-  width: 38px;
-  height: 38px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(255, 255, 255, .22);
+  border: 2.5px solid rgba(255, 255, 255, .3);
   flex: none;
 }
 .khb-page-hero-badge strong {
   display: block;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.4px;
   color: #fff;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .khb-page-hero-badge small {
   display: block;
-  font-size: 10px;
-  color: rgba(226, 232, 240, .68);
-  line-height: 1.3;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(226, 232, 240, .76);
+  line-height: 1.35;
+}
+
+/* Ponsel: tetap lebih besar dari sebelumnya, tapi tidak memakan layar. */
+@media (max-width: 767px) {
+  .khb-page-hero-badge {
+    gap: 13px;
+    padding: 10px 20px 10px 10px;
+    margin-top: 20px;
+  }
+  .khb-page-hero-badge img {
+    width: 50px;
+    height: 50px;
+  }
+  .khb-page-hero-badge strong {
+    font-size: 17px;
+  }
+  .khb-page-hero-badge small {
+    font-size: 11px;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

@@ -223,33 +223,38 @@
   }
 
   /* ══ ILUSTRASI GIF SAMBUTAN ═════════════════════════════════════════════ */
-  /* GIF aslinya 640×360 (16:9) dengan latar putih solid — jadi dibingkai
-     sebagai kartu putih agar latarnya terlihat disengaja, bukan kotak nyasar. */
-  .pc-hello-art--gif {
-    width: 250px;
-    height: 160px;
-    margin: 20px 0 4px;
+  /* GIF sudah transparan — tampil apa adanya tanpa kartu, bingkai, atau
+     bayangan, agar menyatu dengan kanvas percakapan. */
+  .pc-hello-art.pc-hello-art--gif {
+    width: 260px;
+    height: 146px;
+    margin: 18px 0 2px;
     padding: 0;
-    background: #fff;
-    border: 1px solid rgba(15, 23, 42, .07);
-    border-radius: 20px;
-    box-shadow:
-      0 14px 34px rgba(15, 23, 42, .09),
-      0 2px 6px rgba(15, 23, 42, .04);
-    overflow: hidden;
-    place-items: stretch;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    place-items: center;
   }
-  .pc-hello-art--gif::before,
-  .pc-hello-art--gif::after {
+  .pc-hello-art.pc-hello-art--gif::before,
+  .pc-hello-art.pc-hello-art--gif::after {
     display: none;
   }
-  .pc-hello-gif {
+  /* Sorot lembut di belakang tetap dihilangkan agar benar-benar bersih. */
+  .pc-hello-art.pc-hello-art--gif .pc-hello-glow {
+    display: none;
+  }
+  .pc-hello-art--gif .pc-hello-gif {
     position: relative;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
     border-radius: 0;
+    background: transparent;
+    filter: none;
+    mix-blend-mode: normal;
   }
 
   /* ══ LAYAR SAMBUTAN ═════════════════════════════════════════════════════ */
@@ -590,28 +595,34 @@
     color: rgba(255, 255, 255, .84);
   }
 
-  /* GIF sambutan: rasio 16:9 seperti aslinya, dibingkai kartu putih. */
-  .pc-hello-art--gif {
-    width: 176px;
-    height: 112px;
-    margin: 12px auto 0;
-    background: #fff;
-    border: 1px solid rgba(15, 23, 42, .07);
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
-    overflow: hidden;
-    place-items: stretch;
+  /* GIF sambutan: transparan, tanpa kartu maupun bayangan. */
+  .pc-hello-art.pc-hello-art--gif {
+    width: 190px;
+    height: 107px;
+    margin: 10px auto 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    place-items: center;
   }
-  .pc-hello-art--gif::before,
-  .pc-hello-art--gif::after {
+  .pc-hello-art.pc-hello-art--gif::before,
+  .pc-hello-art.pc-hello-art--gif::after {
     display: none;
   }
-  .pc-hello-gif {
+  .pc-hello-art.pc-hello-art--gif .pc-hello-glow {
+    display: none;
+  }
+  .pc-hello-art--gif .pc-hello-gif {
     position: relative;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
     border-radius: 0;
+    background: transparent;
+    filter: none;
   }
 }
