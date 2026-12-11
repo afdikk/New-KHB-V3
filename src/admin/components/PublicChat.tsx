@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, SOURCE_LABEL, type ChatBoot, type VisitorSession } from '../services/api';
-import { Lottie } from 'lottie-react';
 import { MarkdownText } from './ui/MarkdownText';
 import { MicButton } from './MicButton';
 
@@ -19,6 +18,8 @@ interface ChatMessage {
   role: 'bot' | 'user';
   text: string;
   source?: 'rag' | 'general' | 'handoff' | 'none';
+  /** Waktu pesan (ISO). Dipakai untuk jam di bawah balon. */
+  at?: string;
 }
 
 interface Identity {
@@ -41,6 +42,55 @@ const isValidContact = (value: string): boolean => {
   const clean = value.replace(/[\s-]/g, '');
   return /^(?:[^@\s]+@[^@\s]+\.[^@\s]{2,}|\+?62[0-9]{7,14}|0[0-9]{7,14})$/.test(clean);
 };
+
+/** Jam pesan, mis. "14:05". Kosong bila waktunya tidak diketahui. */
+const clockTime = (iso?: string): string => {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  // id-ID memakai titik sebagai pemisah jam ("14.05"); kita pakai titik dua
+  // agar seragam dengan kebiasaan penulisan waktu di UI chat.
+  return date
+    .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false })
+    .replace('.', ':');
+};
+
+/** Tanggal panjang untuk kepala hari, mis. "Kamis, 11 Desember 2025". */
+const dayLabel = (date = new Date()): string =>
+  date.toLocaleDateString('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+/** Hari ini menurut zona waktu perangkat, mis. "2025-12-11". */
+const dayKey = (date = new Date()): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+/** Kunci hari dari sebuah ISO, atau null bila tidak valid. */
+const dayKeyOf = (iso?: string): string | null => {
+  if (!iso) return null;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : dayKey(date);
+};
+
+/** Tanggal panjang dari kunci hari "YYYY-MM-DD" (tanpa pergeseran zona waktu). */
+const dayLabelFromKey = (key: string): string => {
+  const [y, m, d] = key.split('-').map(Number);
+  if (!y || !m || !d) return dayLabel();
+  return dayLabel(new Date(y, m - 1, d));
+};
+
+/** Ikon jam kecil untuk label waktu pada balon. */
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.1" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M8 4.6V8l2.3 1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function storageKeys(slug: string) {
   return {
@@ -162,6 +212,7 @@ export function PublicChat({
           role: message.senderType === 'customer' ? 'user' : 'bot',
           text: message.text,
           source: message.source as ChatMessage['source'],
+          at: message.createdAt,
         })),
       );
       setActiveConversation(session.conversationId);
@@ -231,7 +282,10 @@ export function PublicChat({
     const text = (preset ?? input).trim();
     if (!text || sending || !identity) return;
 
-    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text }]);
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${Date.now()}`, role: 'user', text, at: new Date().toISOString() },
+    ]);
     setInput('');
     setSending(true);
     try {
@@ -247,7 +301,13 @@ export function PublicChat({
       setActiveConversation(answer.conversationId);
       setMessages((prev) => [
         ...prev,
-        { id: `b-${Date.now()}`, role: 'bot', text: answer.answer, source: answer.source },
+        {
+          id: `b-${Date.now()}`,
+          role: 'bot',
+          text: answer.answer,
+          source: answer.source,
+          at: new Date().toISOString(),
+        },
       ]);
       void refreshSessions(identity.token);
     } catch (error) {
@@ -509,22 +569,16 @@ export function PublicChat({
                 <span className="pc-hello-tag">
                   <i aria-hidden="true" /> Asisten AI KHB
                 </span>
-                {theme ? (
-                  <div className="pc-hello-art" aria-hidden="true">
-                    <span className="pc-hello-glow" />
-                    <Lottie
-                      className="pc-hello-lottie"
-                      src={theme.welcomeLottie ?? theme.lottie ?? undefined}
-                      autoplay
-                      loop
-                    />
-                  </div>
-                ) : (
-                  <div className="pc-hello-art" aria-hidden="true">
-                    <span className="pc-hello-glow" />
-                    <span className="pc-hello-mark">K</span>
-                  </div>
-                )}
+                {/* Ilustrasi sambutan memakai GIF KHB (menggantikan Lottie). */}
+                <div className="pc-hello-art pc-hello-art--gif" aria-hidden="true">
+                  <span className="pc-hello-glow" />
+                  <img
+                    className="pc-hello-gif"
+                    src="/gif-chatbot.gif"
+                    alt=""
+                    decoding="async"
+                  />
+                </div>
                 <h2>
                   Halo, {identity.name.split(' ')[0]} 👋
                 </h2>
@@ -539,17 +593,41 @@ export function PublicChat({
               </div>
             </div>
           ) : null}
-          {messages.map((message) => (
-            <div key={message.id} className={`pc-msg ${message.role}`}>
-              {message.role === 'bot' ? <span className="pc-msg-avatar" aria-hidden="true">K</span> : null}
-              <div className="pc-bubble">
-                <MarkdownText text={message.text} />
-                {message.source && message.source !== 'none' ? (
-                  <span className="pc-bubble-meta">{SOURCE_LABEL[message.source]}</span>
+          {messages.map((message, index) => {
+            // Kepala hari ditampilkan sekali di awal percakapan, dan lagi bila
+            // percakapan melewati tengah malam.
+            const prevDay = dayKeyOf(messages[index - 1]?.at);
+            const thisDay = dayKeyOf(message.at) ?? dayKey();
+            const showDay = index === 0 || prevDay !== thisDay;
+            const time = clockTime(message.at);
+
+            return (
+              <div key={message.id} className="pc-msg-wrap">
+                {showDay ? (
+                  <div className="pc-day" role="separator">
+                    <span>{dayLabelFromKey(thisDay)}</span>
+                  </div>
                 ) : null}
+                <div className={`pc-msg ${message.role}`}>
+                  {message.role === 'bot' ? <span className="pc-msg-avatar" aria-hidden="true">K</span> : null}
+                  <div className="pc-bubble">
+                    <MarkdownText text={message.text} />
+                    <span className="pc-bubble-foot">
+                      {message.source && message.source !== 'none' ? (
+                        <span className="pc-bubble-meta">{SOURCE_LABEL[message.source]}</span>
+                      ) : null}
+                      {time ? (
+                        <span className="pc-bubble-time">
+                          <ClockIcon />
+                          {time}
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           {sending ? (
             <div className="pc-msg bot">
               <span className="pc-msg-avatar" aria-hidden="true">K</span>

@@ -154,6 +154,104 @@
     opacity: .75;
   }
 
+  /* ══ KEPALA HARI & JAM PESAN ════════════════════════════════════════════ */
+  .pc-msg-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Label hari: garis tipis di kiri-kanan, teks di tengah. */
+  .pc-day {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 14px;
+  }
+  .pc-day::before,
+  .pc-day::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(15, 23, 42, .1), transparent);
+  }
+  .pc-day span {
+    flex: none;
+    padding: 4px 13px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--muted);
+  }
+
+  /* Baris sumber + jam di bawah isi balon. */
+  .pc-bubble-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(15, 23, 42, .06);
+  }
+  .pc-bubble-foot:empty {
+    display: none;
+  }
+  .pc-bubble-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    color: var(--muted-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .pc-bubble-time svg {
+    width: 11px;
+    height: 11px;
+    opacity: .8;
+  }
+  .pc-msg.user .pc-bubble-foot {
+    border-top-color: rgba(255, 255, 255, .2);
+  }
+  .pc-msg.user .pc-bubble-time {
+    color: rgba(255, 255, 255, .82);
+  }
+
+  /* ══ ILUSTRASI GIF SAMBUTAN ═════════════════════════════════════════════ */
+  /* GIF aslinya 640×360 (16:9) dengan latar putih solid — jadi dibingkai
+     sebagai kartu putih agar latarnya terlihat disengaja, bukan kotak nyasar. */
+  .pc-hello-art--gif {
+    width: 250px;
+    height: 160px;
+    margin: 20px 0 4px;
+    padding: 0;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+    border-radius: 20px;
+    box-shadow:
+      0 14px 34px rgba(15, 23, 42, .09),
+      0 2px 6px rgba(15, 23, 42, .04);
+    overflow: hidden;
+    place-items: stretch;
+  }
+  .pc-hello-art--gif::before,
+  .pc-hello-art--gif::after {
+    display: none;
+  }
+  .pc-hello-gif {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+  }
+
   /* ══ LAYAR SAMBUTAN ═════════════════════════════════════════════════════ */
   .pc-hello {
     padding: 12px 8px 20px;
@@ -416,5 +514,104 @@
   .pc-head-app .pc-status i,
   .pc-hello-tag i {
     animation: none !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   KEPALA HARI, JAM PESAN, DAN GIF — PONSEL
+   Dipisah karena blok di atas dibatasi `min-width: 641px`.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .pc-msg-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Label hari. */
+  .pc-day {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 4px 0 10px;
+  }
+  .pc-day::before,
+  .pc-day::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(15, 23, 42, .1), transparent);
+  }
+  .pc-day span {
+    flex: none;
+    padding: 3.5px 11px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .04);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    color: var(--muted);
+  }
+
+  /* Baris sumber + jam. */
+  .pc-bubble-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(15, 23, 42, .06);
+  }
+  .pc-bubble-foot:empty {
+    display: none;
+  }
+  .pc-bubble-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 3.5px;
+    margin-left: auto;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    color: var(--muted-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .pc-bubble-time svg {
+    width: 10px;
+    height: 10px;
+    opacity: .8;
+  }
+  .pc-msg.user .pc-bubble-foot {
+    border-top-color: rgba(255, 255, 255, .22);
+  }
+  .pc-msg.user .pc-bubble-time {
+    color: rgba(255, 255, 255, .84);
+  }
+
+  /* GIF sambutan: rasio 16:9 seperti aslinya, dibingkai kartu putih. */
+  .pc-hello-art--gif {
+    width: 176px;
+    height: 112px;
+    margin: 12px auto 0;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+    overflow: hidden;
+    place-items: stretch;
+  }
+  .pc-hello-art--gif::before,
+  .pc-hello-art--gif::after {
+    display: none;
+  }
+  .pc-hello-gif {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
   }
 }
