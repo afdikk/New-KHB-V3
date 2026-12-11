@@ -26,9 +26,15 @@ export default function EmbedChatPage() {
             </div>
           </header>
         ) : null}
-        {/* chrome=1: halaman ini yang menampilkan identitas, jadi logo besar di
-            sambutan dipakai. chrome=0: launcher induk sudah punya logo. */}
-        <PublicChat slug={store} compact showHeader={false} showHeroMark={chrome} />
+        {/* chrome=1: halaman embed penuh → gerbang dua kolom di desktop.
+            chrome=0: dipasang di panel launcher yang sempit → tetap satu kolom.
+            Logo besar hanya dipakai bila induk tidak punya header sendiri. */}
+        <PublicChat
+          slug={store}
+          compact={!chrome}
+          showHeader={false}
+          showHeroMark={chrome}
+        />
       </div>
     </div>
   );

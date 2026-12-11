@@ -300,7 +300,7 @@ export function PublicChat({
               </div>
             </header>
           ) : null}
-          <div className="pc-gate">
+          <div className={`pc-gate${compact ? '' : ' pc-gate--split'}`}>
             {/* Sambutan bermerek — hanya tampil di ponsel (desktop tetap seperti semula). */}
             <div className="pc-gate-hero">
               <span className="pc-gate-hero-badge">

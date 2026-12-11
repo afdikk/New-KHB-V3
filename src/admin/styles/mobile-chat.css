@@ -12,10 +12,8 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Elemen yang hanya hidup di ponsel ─────────────────────────────────── */
-.pc-gate-hero,
-.pc-field-ico,
-.pc-cta-arrow,
-.pc-gate-note,
+/* Catatan: sambutan gerbang (pc-gate-hero), ikon kolom isian, panah CTA, dan
+   catatan privasi kini tampil di semua ukuran layar — lihat bagian 2. */
 .pc-hello h2,
 .pc-hello p,
 .pc-hello-chips,
@@ -69,339 +67,635 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   2. GERBANG IDENTITAS — kepala merek + kartu mengambang
+   2. GERBANG IDENTITAS — tampil di SEMUA ukuran layar
+   ──────────────────────────────────────────────────────────────────────────
+   Desktop: dua kolom (sambutan merek di kiri, formulir di kanan).
+   Ponsel : sambutan bertumpuk di atas formulir yang mengambang.
    ══════════════════════════════════════════════════════════════════════════ */
-@media (max-width: 640px) and (pointer: coarse) {
-  .pc-shell.is-gate .pc-gate {
-    display: block;
-    padding: 0 0 20px;
-    background: #f4f8f5;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
 
-  /* Kepala sambutan: gradien merek + dua sorot cahaya lembut.
-     Nada lebih terang dari app bar agar kedua blok tetap terbaca terpisah. */
-  .pc-gate-hero {
-    position: relative;
-    display: block;
-    padding: 20px 20px 44px;
-    color: #fff;
-    background:
-      radial-gradient(95% 70% at 92% -8%, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, 0) 58%),
-      radial-gradient(70% 60% at 4% 104%, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, 0) 62%),
-      linear-gradient(
-        148deg,
-        var(--green) 0%,
-        color-mix(in srgb, var(--green) 82%, var(--green-dark)) 58%,
-        color-mix(in srgb, var(--green-dark) 88%, var(--green)) 100%
-      );
-    border-radius: 0 0 30px 30px;
-    overflow: hidden;
-    isolation: isolate;
-  }
-  /* Sorot cahaya yang bergerak pelan — memberi kesan hidup tanpa berat. */
-  .pc-gate-hero::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: -70px;
-    right: -70px;
-    width: 230px;
-    height: 230px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, 0) 70%);
-    animation: pc-orb 11s ease-in-out infinite;
-  }
-  @keyframes pc-orb {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(-16px, 18px, 0) scale(1.09); }
-  }
-  /* Butiran titik halus, memudar ke bawah. */
-  .pc-gate-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(rgba(255, 255, 255, .17) 1px, transparent 1px);
-    background-size: 15px 15px;
-    opacity: .45;
-    mask-image: linear-gradient(165deg, #000 0%, transparent 68%);
-    -webkit-mask-image: linear-gradient(165deg, #000 0%, transparent 68%);
-  }
+/* Wadah gerbang: latar bergradien + tekstur titik. */
+.pc-shell.is-gate .pc-gate,
+.pc-shell.is-gate.is-compact .pc-gate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: #f2f6f3;
+  background-image:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--green) 13%, transparent) 0%, transparent 62%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--green) 9%, transparent) 0%, transparent 62%),
+    radial-gradient(rgba(15, 23, 42, .045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
+}
 
-  .pc-gate-hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 12px 5px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .17);
-    border: 1px solid rgba(255, 255, 255, .30);
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: .2px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  .pc-gate-hero-badge i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .96);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, .26);
-    animation: pc-dot 2.4s ease-in-out infinite;
-  }
-  @keyframes pc-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: .5; transform: scale(.78); }
-  }
+/* Tata letak dua kolom: satu wadah yang menyatukan sambutan + formulir. */
+.pc-shell.is-gate .pc-gate-hero,
+.pc-shell.is-gate .pc-gate-card {
+  position: relative;
+  z-index: 1;
+}
 
-  /* Logo KHB di kotak putih, dengan cincin cahaya. */
-  .pc-gate-hero-mark {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    margin: 17px 0 14px;
-    border-radius: 20px;
-    background: #fff;
-    box-shadow:
-      0 10px 26px rgba(4, 32, 18, .30),
-      0 0 0 1px rgba(255, 255, 255, .55) inset;
-  }
-  .pc-gate-hero-mark::after {
-    content: '';
-    position: absolute;
-    inset: -7px;
+/* ── Kepala sambutan: gradien merek ────────────────────────────────────── */
+.pc-gate-hero {
+  position: relative;
+  display: block;
+  padding: 34px 34px 38px;
+  color: #fff;
+  background:
+    radial-gradient(95% 70% at 92% -8%, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(70% 60% at 4% 104%, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(
+      148deg,
+      var(--green) 0%,
+      color-mix(in srgb, var(--green) 82%, var(--green-dark)) 58%,
+      color-mix(in srgb, var(--green-dark) 88%, var(--green)) 100%
+    );
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Sorot cahaya yang bergerak pelan. */
+.pc-gate-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: pc-orb 12s ease-in-out infinite;
+}
+@keyframes pc-orb {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-18px, 20px, 0) scale(1.08); }
+}
+/* Butiran titik halus, memudar ke bawah. */
+.pc-gate-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(255, 255, 255, .17) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: .45;
+  mask-image: linear-gradient(165deg, #000 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(165deg, #000 0%, transparent 70%);
+}
+
+.pc-gate-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .17);
+  border: 1px solid rgba(255, 255, 255, .30);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.pc-gate-hero-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .26);
+  animation: pc-dot 2.4s ease-in-out infinite;
+}
+@keyframes pc-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.78); }
+}
+
+/* Logo KHB di kotak putih dengan cincin cahaya. */
+.pc-gate-hero-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 22px 0 18px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow:
+    0 12px 30px rgba(4, 32, 18, .30),
+    0 0 0 1px rgba(255, 255, 255, .55) inset;
+}
+.pc-gate-hero-mark::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, .22);
+}
+.pc-gate-hero-mark img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+
+.pc-gate-hero h1 {
+  margin: 0 0 9px;
+  font-family: var(--display, var(--font));
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.8px;
+  line-height: 1.16;
+  color: #fff;
+  text-shadow: 0 1px 16px rgba(4, 32, 18, .20);
+}
+.pc-gate-hero p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, .9);
+}
+
+.pc-gate-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 20px;
+}
+.pc-gate-hero-chips span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .15);
+  border: 1px solid rgba(255, 255, 255, .24);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  color: #fff;
+}
+
+/* ── Kartu formulir ────────────────────────────────────────────────────── */
+.pc-shell.is-gate .pc-gate-card,
+.pc-shell.is-compact .pc-gate-card {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 32px 32px 28px;
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pc-gate-eyebrow {
+  display: inline-block;
+  margin-bottom: 13px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.pc-gate-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--display, var(--font));
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.pc-gate-card > p {
+  margin: 0 0 22px;
+  font-size: 12.5px;
+  line-height: 1.68;
+  color: var(--muted);
+}
+
+/* ── Kolom isian: ikon di dalam, label kecil di atas ── */
+.pc-gate-card .pc-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pc-field-label {
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+}
+.pc-field-ico {
+  position: absolute;
+  left: 15px;
+  bottom: 0;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--green-dark);
+  opacity: .7;
+  pointer-events: none;
+  transition: opacity .16s ease, color .16s ease;
+}
+.pc-field-ico svg {
+  width: 18px;
+  height: 18px;
+}
+.pc-field:focus-within .pc-field-ico {
+  opacity: 1;
+}
+.pc-gate-card .settings-input {
+  height: 52px;
+  padding: 0 15px 0 43px;
+  font-size: 16px; /* 16px = iOS tidak memperbesar halaman saat fokus */
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #f8faf9;
+  color: var(--ink);
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.pc-gate-card .settings-input::placeholder {
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.pc-gate-card .settings-input:focus {
+  border-color: var(--green);
+  background: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 12%, transparent);
+}
+
+/* Persetujuan: kotak hijau muda dengan centang besar. */
+.pc-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--green-subtle);
+  border: 1px solid color-mix(in srgb, var(--green) 15%, #fff);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.pc-consent:has(input:checked) {
+  background: color-mix(in srgb, var(--green) 10%, #fff);
+  border-color: color-mix(in srgb, var(--green) 34%, #fff);
+}
+.pc-consent input {
+  width: 19px;
+  height: 19px;
+  margin-top: 0;
+  flex: none;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+/* Tombol utama: gradien + kilau yang menyapu saat disentuh. */
+.pc-gate-card .btn-primary {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 54px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.15px;
+  gap: 9px;
+  color: #fff;
+  background-image: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--green) 32%, transparent);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.pc-gate-card .btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent);
+  transform: skewX(-18deg);
+  transition: left .6s ease;
+  pointer-events: none;
+}
+.pc-gate-card .btn-primary:hover::after,
+.pc-gate-card .btn-primary:active::after {
+  left: 118%;
+}
+.pc-gate-card .btn-primary:active {
+  transform: scale(.985);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--green) 26%, transparent);
+}
+/* Syarat belum lengkap: redup, tapi tetap bisa diketuk agar pesan error muncul. */
+.pc-gate-card .btn-primary.is-idle {
+  background-image: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--green) 44%, #fff) 0%,
+    color-mix(in srgb, var(--green-dark) 44%, #fff) 100%
+  );
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--green) 14%, transparent);
+  color: rgba(255, 255, 255, .96);
+}
+.pc-gate-card .btn-primary.is-idle::after {
+  display: none;
+}
+.pc-cta-arrow {
+  display: inline-flex;
+  transition: transform .18s ease;
+}
+.pc-cta-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.pc-gate-card .btn-primary:hover .pc-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* Catatan privasi dengan ikon gembok. */
+.pc-gate-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 15px 0 0;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+.pc-gate-note svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  opacity: .8;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   2b. GERBANG DUA KOLOM (desktop, halaman penuh)
+   Memakai kelas khusus `pc-gate--split` (hanya dipasang saat bukan panel
+   sempit) supaya tidak bertabrakan dengan aturan `.pc-gate` dari extras.css.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 641px) {
+  /* Halaman embed penuh: beri ruang lebar supaya gerbang bisa dua kolom.
+     Panel launcher (tanpa chrome) tetap selebar induknya. */
+  .embed-page.with-chrome .embed-frame {
+    max-width: 1080px;
     border-radius: 26px;
-    border: 1px solid rgba(255, 255, 255, .24);
+    box-shadow: 0 24px 60px rgba(30, 27, 75, .12);
   }
-  .pc-gate-hero-mark img {
-    width: 41px;
-    height: 41px;
-    object-fit: contain;
+  .embed-page.with-chrome {
+    padding: 28px 24px;
+    background-color: #eef2f0;
   }
-  /* Bila app bar sudah menampilkan logo, logo besar di hero jadi duplikat —
-     sembunyikan agar perhatian langsung ke sapaan. */
+
+  /* Spesifisitas dinaikkan (0,4,0) agar mengalahkan `.pc-shell.is-gate .pc-gate`
+     di bagian atas berkas ini yang memakai `display: flex`. */
+  .pc-shell.is-gate .pc-gate.pc-gate--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, .05);
+    box-shadow:
+      0 30px 70px rgba(15, 23, 42, .16),
+      0 4px 12px rgba(15, 23, 42, .05);
+  }
+  .pc-shell.is-gate .pc-gate.pc-gate--split .pc-gate-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 44px 40px;
+    border-radius: 0;
+  }
+  .pc-shell.is-gate .pc-gate.pc-gate--split .pc-gate-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+    padding: 40px 38px;
+    border: 0;
+    border-left: 1px solid rgba(15, 23, 42, .055);
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+  /* Latar di sekeliling kartu dua kolom. */
+  .embed-frame .pc-shell.is-gate,
+  .widget-card .pc-shell.is-gate {
+    background-color: #f2f6f3;
+    background-image:
+      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--green) 13%, transparent) 0%, transparent 62%),
+      radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--green) 9%, transparent) 0%, transparent 62%),
+      radial-gradient(rgba(15, 23, 42, .045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 18px 18px;
+    padding: 32px 24px;
+  }
+}
+
+/* Panel sempit (launcher/widget): tetap satu kolom bertumpuk. */
+@media (min-width: 641px) {
+  .pc-gate:not(.pc-gate--split) {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+}
+
+@media (min-width: 641px) {
+  .pc-shell.is-gate .pc-gate {
+    padding: 34px 28px;
+  }
+
+  /* Kartu pembungkus: sambutan kiri, formulir kanan. */
+  .pc-shell.is-gate .pc-gate-hero,
+  .pc-shell.is-gate .pc-gate-card {
+    max-width: 1080px;
+    width: 100%;
+  }
+
+  .pc-shell.is-gate .pc-gate-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 44px 40px;
+  }
+  .pc-gate-hero h1 {
+    font-size: 33px;
+    letter-spacing: -.9px;
+  }
+  .pc-gate-hero p {
+    font-size: 13.5px;
+    max-width: 30ch;
+  }
+  .pc-gate-hero-mark {
+    margin: 24px 0 20px;
+  }
+
+  .pc-shell.is-gate .pc-gate-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 38px;
+    border-left: 1px solid rgba(15, 23, 42, .055);
+  }
+  .pc-gate-card h2 {
+    font-size: 24px;
+  }
+  .pc-gate-card > p {
+    margin-bottom: 24px;
+  }
+
+  /* Panel launcher sempit (mis. 400px): kembali satu kolom. */
+  .pc-shell.is-gate.is-compact .pc-gate:not(.pc-gate--split) {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-hero {
+    padding: 24px 20px 34px;
+    border-radius: 0 0 26px 26px;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-hero h1 {
+    font-size: 23px;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-hero-mark {
+    width: 56px;
+    height: 56px;
+    margin: 16px 0 13px;
+    border-radius: 18px;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-hero-mark img {
+    width: 36px;
+    height: 36px;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-card {
+    margin: -22px 12px 12px;
+    padding: 20px 18px 18px;
+    border: 1px solid rgba(15, 23, 42, .055);
+    border-radius: 20px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .10);
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-card h2 {
+    font-size: 19px;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-card > p {
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .pc-shell.is-gate.is-compact .pc-gate-card .settings-input,
+  .pc-shell.is-gate.is-compact .pc-gate-card .btn-primary {
+    height: 48px;
+  }
+  .pc-shell.is-gate.is-compact .pc-field-ico {
+    height: 48px;
+  }
+}
+
+/* ══ PONSEL: bertumpuk, kartu mengambang di atas sambutan ════════════════ */
+@media (max-width: 640px) {
+  .pc-shell.is-gate .pc-gate,
+  .pc-shell.is-gate.is-compact .pc-gate,
+  .pc-gate.pc-gate--split {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 0 20px;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .pc-gate-hero {
+    padding: 20px 20px 44px;
+    border-radius: 0 0 30px 30px;
+  }
+  /* Bila app bar di atas sudah menampilkan logo, logo besar jadi duplikat. */
   .pc-shell.is-gate:has(.pc-head-app) .pc-gate-hero-mark {
     display: none;
   }
   .pc-shell.is-gate:has(.pc-head-app) .pc-gate-hero-badge {
     margin-top: 4px;
   }
-
   .pc-gate-hero h1 {
-    margin: 0 0 7px;
-    font-family: var(--display, var(--font));
     font-size: 24px;
-    font-weight: 800;
     letter-spacing: -.6px;
-    line-height: 1.18;
-    color: #fff;
-    text-shadow: 0 1px 14px rgba(4, 32, 18, .20);
   }
   .pc-gate-hero p {
-    margin: 0;
-    max-width: 30ch;
     font-size: 12.5px;
-    line-height: 1.62;
-    color: rgba(255, 255, 255, .9);
+    max-width: 30ch;
   }
-
   .pc-gate-hero-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
     margin-top: 15px;
   }
   .pc-gate-hero-chips span {
     padding: 4.5px 11px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .15);
-    border: 1px solid rgba(255, 255, 255, .24);
     font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .2px;
-    color: #fff;
+  }
+  .pc-gate-hero-mark {
+    width: 64px;
+    height: 64px;
+    margin: 17px 0 14px;
+    border-radius: 20px;
+  }
+  .pc-gate-hero-mark img {
+    width: 41px;
+    height: 41px;
   }
 
-  /* ── Kartu formulir: menumpuk di atas kepala sambutan ── */
+  /* Kartu formulir menumpuk ke atas sambutan. */
   .pc-shell.is-gate .pc-gate-card,
   .pc-shell.is-compact .pc-gate-card {
-    position: relative;
     margin: -26px 14px 0;
     padding: 20px 17px 18px;
-    max-width: none;
-    background: #fff;
     border: 1px solid rgba(15, 23, 42, .055);
     border-radius: 22px;
     box-shadow:
       0 18px 40px rgba(15, 23, 42, .11),
       0 3px 8px rgba(15, 23, 42, .04);
   }
-
-  .pc-gate-eyebrow {
-    margin-bottom: 11px;
-    font-size: 9.5px;
-    letter-spacing: 1.1px;
-  }
   .pc-gate-card h2 {
     font-size: 19.5px;
     letter-spacing: -.4px;
-    margin-bottom: 6px;
   }
   .pc-gate-card > p {
-    font-size: 12px;
-    line-height: 1.64;
-    color: var(--muted);
     margin-bottom: 17px;
-  }
-
-  /* ── Kolom isian: ikon di dalam, label kecil di atas ── */
-  .pc-gate-card .pc-field {
-    position: relative;
-    gap: 7px;
-  }
-  .pc-field-label {
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    letter-spacing: .45px;
-    text-transform: uppercase;
-    color: var(--muted) !important;
-  }
-  .pc-field-ico {
-    position: absolute;
-    left: 14px;
-    bottom: 0;
-    height: 50px;
-    display: grid;
-    place-items: center;
-    color: var(--green-dark);
-    opacity: .7;
-    pointer-events: none;
-    transition: opacity .16s ease, color .16s ease;
-  }
-  .pc-field-ico svg {
-    width: 17px;
-    height: 17px;
-  }
-  .pc-field:focus-within .pc-field-ico {
-    opacity: 1;
+    font-size: 12px;
   }
   .pc-gate-card .settings-input {
     height: 50px;
     padding: 0 14px 0 40px;
-    font-size: 16px; /* 16px = iOS tidak memperbesar halaman saat fokus */
     border-radius: 14px;
-    border: 1.5px solid var(--line);
-    background: #f8faf9;
-    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
   }
-  .pc-gate-card .settings-input::placeholder {
-    font-size: 13px;
-    color: var(--muted-2);
+  .pc-field-ico {
+    left: 14px;
+    height: 50px;
   }
-  .pc-gate-card .settings-input:focus {
-    border-color: var(--green);
-    background: #fff;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 12%, transparent);
-  }
-
   .pc-consent {
-    font-size: 11.5px;
-    line-height: 1.55;
-    gap: 10px;
     padding: 11px 12px;
     border-radius: 13px;
-    background: var(--green-subtle);
-    border: 1px solid color-mix(in srgb, var(--green) 15%, #fff);
-    color: var(--ink-2);
   }
-  .pc-consent input {
-    width: 18px;
-    height: 18px;
-    margin-top: 0;
-    flex: none;
-    accent-color: var(--green);
-  }
-
-  /* Tombol utama: gradien + kilau tipis yang menyapu saat ditekan. */
   .pc-gate-card .btn-primary {
-    position: relative;
-    overflow: hidden;
     height: 52px;
-    border-radius: 15px;
     font-size: 14.5px;
-    font-weight: 700;
-    letter-spacing: -.15px;
-    gap: 8px;
-    background-image: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
-    box-shadow: 0 12px 24px color-mix(in srgb, var(--green) 32%, transparent);
-    transition: transform .15s ease, box-shadow .15s ease;
   }
-  .pc-gate-card .btn-primary::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -60%;
-    width: 45%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .38), transparent);
-    transform: skewX(-18deg);
-    transition: left .55s ease;
-    pointer-events: none;
-  }
-  .pc-gate-card .btn-primary:hover::after,
-  .pc-gate-card .btn-primary:active::after {
-    left: 115%;
-  }
-  .pc-gate-card .btn-primary:active {
-    transform: scale(.985);
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--green) 26%, transparent);
-  }
-  /* Tombol belum lengkap syaratnya: redup, tapi tetap bisa diketuk agar pesan
-     kesalahan muncul (lebih ramah daripada tombol mati tanpa penjelasan). */
-  .pc-gate-card .btn-primary.is-idle {
-    background-image: linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--green) 42%, #fff) 0%,
-      color-mix(in srgb, var(--green-dark) 42%, #fff) 100%
-    );
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--green) 14%, transparent);
-    color: rgba(255, 255, 255, .95);
-  }
-  .pc-gate-card .btn-primary.is-idle::after {
-    display: none;
-  }
-  .pc-cta-arrow {
-    display: inline-flex;
-    transition: transform .18s ease;
-  }
-  .pc-cta-arrow svg {
-    width: 17px;
-    height: 17px;
-  }
-  .pc-gate-card .btn-primary:hover .pc-cta-arrow {
-    transform: translateX(3px);
-  }
-
-  /* Catatan privasi dengan ikon gembok. */
   .pc-gate-note {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    margin: 13px 0 0;
-    font-size: 10.5px;
-    color: var(--muted-2);
-  }
-  .pc-gate-note svg {
-    width: 12px;
-    height: 12px;
-    flex: none;
-    opacity: .8;
+    margin-top: 13px;
   }
 }
 
