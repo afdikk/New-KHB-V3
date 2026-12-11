@@ -144,7 +144,7 @@ export default function ChatLauncher({ slug = 'khb-bandung' }: { slug?: string }
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Buka Asisten Halal KHB"
-        className={`fixed bottom-5 right-4 z-[9999] items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-white transition sm:bottom-6 sm:right-6 ${
+        className={`khb-fab fixed bottom-5 right-4 z-[9999] items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-white transition sm:bottom-6 sm:right-6 ${
           open ? 'hidden sm:flex' : 'flex'
         } ${theme ? 'shadow-lg hover:shadow-xl' : 'bg-primary shadow-lg shadow-primary/30 hover:bg-primary-dark hover:shadow-xl'}`}
         style={

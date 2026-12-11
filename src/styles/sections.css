@@ -525,26 +525,52 @@
 }
 
 @media (max-width: 767px) {
+  /* Ponsel: seluruh isi CTA bertumpuk ke bawah (bukan menyamping), sehingga
+     judul tidak terhimpit dan tombol tidak terpotong di tepi kanan. */
   .khb-cta {
-    padding: 36px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 34px 22px;
     border-radius: 22px;
+    text-align: center;
+  }
+  .khb-cta-eyebrow {
+    align-self: center;
+    margin-bottom: 14px;
+    padding: 5px 13px 5px 11px;
+    font-size: 9.5px;
+  }
+  .khb-cta h2 {
+    font-size: 25px;
+    letter-spacing: -.8px;
+    line-height: 1.16;
+    margin-bottom: 12px;
   }
   .khb-cta p {
+    max-width: none;
     font-size: 13px;
-    margin-bottom: 24px;
+    line-height: 1.68;
+    margin-bottom: 22px;
   }
   .khb-cta-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
     width: 100%;
+    margin: 0;
   }
   .khb-cta-primary,
   .khb-cta-ghost {
     width: 100%;
-    padding: 15px 20px;
+    padding: 14px 18px;
+    font-size: 13.5px;
   }
 }
 @media (min-width: 768px) {
   .khb-cta-actions {
     flex-direction: row;
+    justify-content: center;
   }
 }
 

@@ -189,10 +189,30 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
             style={{ transformOrigin: "top center" }}
             className="khb-sheet md:hidden"
           >
-            <div className="khb-sheet-label">
-              <span>Menu</span>
-              <i>Online</i>
+            {/* Kepala lembar: identitas komunitas + status. */}
+            <div className="khb-sheet-head">
+              <span className="khb-sheet-mark" aria-hidden="true">
+                <img src="/logo-k.png" alt="" />
+              </span>
+              <div className="khb-sheet-id">
+                <strong>Komunitas Halal Bandung</strong>
+                <span className="khb-sheet-live">
+                  <i aria-hidden="true" /> Admin online
+                </span>
+              </div>
+              <button
+                type="button"
+                className="khb-sheet-x"
+                onClick={() => setIsMenuOpen(false)}
+                aria-label="Tutup menu"
+              >
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
             </div>
+
+            <p className="khb-sheet-caption">Jelajahi halaman</p>
 
             <ul className="khb-menu">
               {navLinks.map((link, index) => {
@@ -202,9 +222,9 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
                 return (
                   <motion.li
                     key={link.name}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.03 + index * 0.035, duration: 0.22 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.04 + index * 0.03, duration: 0.2 }}
                   >
                     <Link
                       to={link.href}
@@ -218,37 +238,49 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
                         <span className="khb-mlink-title">{link.name}</span>
                         <span className="khb-mlink-desc">{meta.desc}</span>
                       </span>
-                      <ArrowRight className="khb-mlink-arrow" aria-hidden="true" />
+                      {active ? (
+                        <span className="khb-mlink-now">Aktif</span>
+                      ) : (
+                        <ArrowRight className="khb-mlink-arrow" aria-hidden="true" />
+                      )}
                     </Link>
                   </motion.li>
                 );
               })}
             </ul>
 
-            <div className="khb-sheet-sep" />
-
-            {!isJoined ? (
-              <Link to="/join-community" className="block">
-                <button type="button" className="khb-cta">
-                  Join Community
-                  <ArrowUpRight aria-hidden="true" />
-                </button>
+            {/* Ajakan bergabung: kartu gelap dengan label kecil. */}
+            <div className="khb-sheet-join">
+              <span className="khb-sheet-join-tag">
+                <i aria-hidden="true" /> Gratis
+              </span>
+              <strong>{isJoined ? "Profil Anda sudah aktif" : "Belum jadi anggota?"}</strong>
+              <small>
+                {isJoined
+                  ? "Kelola data dan riwayat keanggotaan Anda."
+                  : "Gabung komunitas untuk pendampingan halal dan jaringan UMKM."}
+              </small>
+              <Link to={isJoined ? "/profile" : "/join-community"} className="khb-sheet-join-btn">
+                {isJoined ? "Buka Profil Saya" : "Join Community"}
+                <ArrowUpRight aria-hidden="true" />
               </Link>
-            ) : (
-              <Link to="/profile" className="block">
-                <button type="button" className="khb-cta">
-                  Buka Profil Saya
-                  <ArrowUpRight aria-hidden="true" />
-                </button>
-              </Link>
-            )}
+            </div>
 
-            <p className="khb-sheet-foot">
-              Butuh bantuan cepat?
-              <a href="https://wa.me/628122115404" target="_blank" rel="noreferrer">
-                Chat admin
-              </a>
-            </p>
+            <a
+              className="khb-sheet-help"
+              href="https://wa.me/628122115404"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="khb-sheet-help-ico" aria-hidden="true">
+                <PhoneCall />
+              </span>
+              <span>
+                Butuh bantuan cepat?
+                <strong>Chat admin</strong>
+              </span>
+              <ArrowUpRight aria-hidden="true" />
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
