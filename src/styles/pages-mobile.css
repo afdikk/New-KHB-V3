@@ -323,9 +323,11 @@
   }
 
   /* ── Halaman Kontak: hero gambar tinggi dikurangi di ponsel ── */
+  /* Hero Kontak: blok gelap dibuat lebih ringkas agar tidak menyisakan
+     ruang kosong besar di atas dan bawah teks. */
   .khb-contact-hero {
-    height: 62vh !important;
-    min-height: 380px;
+    height: 46vh !important;
+    min-height: 300px;
     border-radius: 0 0 26px 26px;
   }
 
