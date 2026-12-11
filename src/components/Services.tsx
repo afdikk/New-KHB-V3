@@ -136,13 +136,21 @@ export default function Services() {
         </div>
       </PageHero>
 
-      <section className="py-24 bg-indigo-50/30 relative overflow-hidden">
-        <div className="container-custom relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-extrabold text-dark mb-4">Layanan Unggulan UMKM Klinik</h2>
-            <p className="text-slate-500">Pilih program pendampingan yang paling relevan dengan fase pertumbuhan bisnis Anda saat ini.</p>
+      {/* ══ LAYANAN UNGGULAN ══════════════════════════════════════════════ */}
+      <section className="khb-svc">
+        <div className="container-custom">
+          <div className="khb-svc-head">
+            <div>
+              <span className="khb-eyebrow">Program Unggulan</span>
+              <h2 className="khb-svc-title">Layanan Unggulan UMKM Klinik</h2>
+              <p className="khb-svc-sub">
+                Pilih program pendampingan yang paling relevan dengan fase pertumbuhan bisnis Anda
+                saat ini.
+              </p>
+            </div>
           </div>
-          <div className="grid lg:grid-cols-2 gap-8">
+
+          <div className="khb-svc-grid">
             {mainServices.map((service, idx) => (
               <ServiceCard key={service.title} service={service} idx={idx} setShowModal={setShowModal} />
             ))}
@@ -150,32 +158,61 @@ export default function Services() {
         </div>
       </section>
 
-      <section className="py-24 bg-slate-50/50">
+      {/* ══ LAYANAN EKOSISTEM ═════════════════════════════════════════════ */}
+      <section className="khb-eco-section">
         <div className="container-custom">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl font-extrabold text-dark mb-4">Layanan Ekosistem Lainnya</h2>
+          <div className="khb-svc-head">
+            <div>
+              <span className="khb-eyebrow">Ekosistem</span>
+              <h2 className="khb-svc-title">Layanan Ekosistem Lainnya</h2>
+              <p className="khb-svc-sub">
+                Pendukung pertumbuhan bisnis Anda di luar program utama — dari pendampingan strategi
+                sampai perluasan jaringan.
+              </p>
+            </div>
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
+
+          <div className="khb-eco-grid">
             {additionalServices.map((service, idx) => (
-              <motion.div key={service.title} className="bg-white p-8 rounded-[2rem] shadow-sm hover:shadow-xl transition-all text-center group">
-                <div className="w-16 h-16 bg-slate-50 group-hover:bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6 transition-colors">
-                  {service.icon}
+              <motion.div
+                key={service.title}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ delay: Math.min(idx * 0.08, 0.3), duration: 0.4 }}
+                className="khb-eco-card"
+              >
+                <div className="khb-eco-ico">{service.icon}</div>
+                <div>
+                  <h4>{service.title}</h4>
+                  <p>{service.desc}</p>
                 </div>
-                <h4 className="font-bold text-xl text-dark mb-3">{service.title}</h4>
-                <p className="text-sm text-slate-500 leading-relaxed">{service.desc}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-24 bg-white">
+      <section className="py-20 sm:py-24 bg-white">
         <div className="container-custom">
-          <div className="bg-primary rounded-[3rem] p-12 md:p-20 text-center text-white relative overflow-hidden">
-            <h2 className="text-4xl md:text-5xl font-extrabold mb-6">Butuh Arahan Khusus?</h2>
-            <Link to="/kontak" className="inline-block bg-white text-primary px-10 py-4 rounded-2xl font-bold hover:bg-slate-50 transition-colors">
-              Hubungi Konsultan Kami
-            </Link>
+          <div className="khb-cta">
+            <span className="khb-cta-eyebrow">
+              <i aria-hidden="true" /> Konsultasi Gratis
+            </span>
+            <h2>Butuh Arahan Khusus?</h2>
+            <p>
+              Ceritakan kondisi usaha Anda — tim pendamping KHB akan membantu memetakan langkah
+              berikutnya, dari legalitas sampai sertifikasi halal.
+            </p>
+            <div className="khb-cta-actions">
+              <Link to="/kontak" className="khb-cta-primary">
+                Hubungi Konsultan Kami
+                <ArrowRight size={17} />
+              </Link>
+              <button type="button" onClick={() => setShowModal(true)} className="khb-cta-ghost">
+                Lihat Daftar Konsultan
+              </button>
+            </div>
           </div>
         </div>
       </section>

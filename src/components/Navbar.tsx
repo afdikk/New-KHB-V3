@@ -105,11 +105,17 @@ export default function Navbar({ pages = [] }: { pages?: any[] }) {
       <div className="container-custom khb-nav-inner flex items-center justify-between py-4">
         <Link to="/" className="khb-nav-logo flex items-center gap-2 relative z-10">
           <img
-            src="/logoKHB.png"
+            src="/logo-k.png"
             alt="KHB Bandung"
-            className="h-8 w-auto md:h-10"
+            className="h-9 w-auto md:h-11"
             referrerPolicy="no-referrer"
           />
+          <span className="hidden sm:flex flex-col leading-none">
+            <strong className="text-[13px] md:text-sm font-extrabold tracking-tight text-dark">KHB</strong>
+            <small className="text-[8px] md:text-[9px] font-bold tracking-[0.14em] text-slate-400 uppercase">
+              Komunitas Halal Bandung
+            </small>
+          </span>
         </Link>
 
         {/* Desktop Nav */}

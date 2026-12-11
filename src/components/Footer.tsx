@@ -60,6 +60,10 @@ export default function Footer() {
   const defaultPhones = ["+62 812-3456-7890", "+62 898-7654-3210"];
   const phonesToRender = cmsContacts?.phone_numbers?.length ? cmsContacts.phone_numbers : defaultPhones;
 
+  // Email bawaan selalu tampil, meski CMS belum diisi.
+  const defaultEmails = ["komunitashalalbandung@gmail.com"];
+  const emailsToRender = cmsContacts?.emails?.length ? cmsContacts.emails : defaultEmails;
+
   const activeSocialLinks = (settings?.social_links && settings.social_links.length > 0)
     ? settings.social_links
     : (cmsContacts?.social_links && cmsContacts.social_links.length > 0)
@@ -72,13 +76,19 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           {/* Logo & About */}
           <div className="space-y-6">
-            <Link to="/" className="flex items-center gap-2">
-              <img 
-                src={settings?.logo_url || "/logoKHB2.png"} 
-                alt="KHB Bandung" 
-                className="h-24 w-auto rounded-full shadow-md" 
-                referrerPolicy="no-referrer" 
+            <Link to="/" className="flex items-center gap-3">
+              <img
+                src={settings?.logo_url || "/logo-k.png"}
+                alt="KHB Bandung"
+                className="h-16 w-auto"
+                referrerPolicy="no-referrer"
               />
+              <span className="flex flex-col leading-tight">
+                <strong className="text-lg font-extrabold tracking-tight text-white">KHB</strong>
+                <small className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                  Komunitas Halal Bandung
+                </small>
+              </span>
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed">
               {settings?.tagline || "Komunitas Halal Bandung (KHB) berkomitmen untuk mengakselerasi pertumbuhan UMKM melalui ekosistem ekonomi halal yang terintegrasi dan profesional."}
@@ -135,12 +145,12 @@ export default function Footer() {
                   </div>
                 );
               })}
-              {cmsContacts?.emails?.map((email: string, idx: number) => (
+              {emailsToRender.map((email: string, idx: number) => (
                 <div key={idx} className="flex items-start gap-3">
                   <Mail size={18} className="text-primary mt-1" />
                   <div>
                     <p className="text-xs text-slate-500 uppercase font-bold mb-1">Email</p>
-                    <a href={`mailto:${email}`} className="text-sm text-slate-300 hover:text-white">{email}</a>
+                    <a href={`mailto:${email}`} className="text-sm text-slate-300 hover:text-white break-all">{email}</a>
                   </div>
                 </div>
               ))}

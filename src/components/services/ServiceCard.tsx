@@ -8,49 +8,59 @@ interface ServiceCardProps {
   setShowModal: (show: boolean) => void;
 }
 
+/**
+ * Kartu satu program pendampingan.
+ *
+ * Kartu pertama (indeks 0) dibuat menonjol: melebar penuh di desktop dan
+ * memakai latar hijau sangat muda.
+ */
 export const ServiceCard: React.FC<ServiceCardProps> = ({ service, idx, setShowModal }) => {
+  const isFeature = idx === 0;
+  // Nomor urut dua digit, mis. "01".
+  const number = String(idx + 1).padStart(2, "0");
+
+  // Program inti tidak menampilkan tombol konsultasi (sudah ada CTA di bawah),
+  // mengikuti perilaku sebelumnya.
+  const showConsult =
+    service.title !== "Sertifikasi Halal" &&
+    service.title !== "Legalitas Bisnis" &&
+    service.title !== "Halal Branding";
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: idx * 0.15 }}
-      className={`group rounded-[2.5rem] border border-slate-100 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:-translate-y-1 hover:border-primary/20 transition-all duration-500 overflow-hidden ${
-        idx === 0 
-          ? "lg:col-span-2 flex flex-col md:flex-row items-center p-8 md:p-12 gap-8 md:gap-12 bg-gradient-to-br from-white to-slate-50" 
-          : "flex flex-col p-8 md:p-10"
-      }`}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ delay: Math.min(idx * 0.08, 0.3), duration: 0.4 }}
+      className={`khb-svc-card${isFeature ? " is-feature" : ""}`}
     >
-      <div className={`shrink-0 ${idx === 0 ? "w-32 h-32" : "w-20 h-20"} ${service.color} text-white rounded-[2rem] flex items-center justify-center shadow-xl shadow-current/20 ${idx !== 0 && "mb-8"}`}>
-        {React.cloneElement(service.icon as React.ReactElement<{ size?: number }>, { size: idx === 0 ? 48 : 36 })}
+      <div className="khb-svc-top">
+        <div className={`khb-svc-ico ${service.color}`}>
+          {React.cloneElement(service.icon as React.ReactElement<{ size?: number }>, {
+            size: isFeature ? 28 : 24,
+          })}
+        </div>
+        <span className="khb-svc-num" aria-hidden="true">
+          {number}
+        </span>
       </div>
-      
-      <div className={idx === 0 ? "flex-1" : ""}>
-        <h3 className={`${idx === 0 ? "text-3xl md:text-4xl" : "text-2xl"} font-extrabold text-dark mb-4 group-hover:text-primary transition-colors`}>
-          {service.title}
-        </h3>
-        <p className="text-slate-500 mb-8 leading-relaxed whitespace-pre-line text-lg">
-          {service.desc}
-        </p>
-        
+
+      <div className="khb-svc-body">
+        <h3>{service.title}</h3>
+        <p>{service.desc}</p>
+
         {service.features && service.features.length > 0 && (
-          <ul className={`grid ${idx === 0 ? "sm:grid-cols-2 gap-4" : "grid-cols-1 gap-3"} mb-10`}>
+          <ul className="khb-svc-feats">
             {service.features.map((f: string) => (
-              <li key={f} className="flex items-center gap-3 text-sm font-bold text-slate-700 bg-slate-50 py-2 px-4 rounded-xl border border-slate-100">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-                {f}
-              </li>
+              <li key={f}>{f}</li>
             ))}
           </ul>
         )}
-        
-        {service.title !== "Sertifikasi Halal" && service.title !== "Legalitas Bisnis" && service.title !== "Halal Branding" && (
-          <button 
-            onClick={() => setShowModal(true)}
-            className="inline-flex items-center gap-2 text-primary font-bold group-hover:gap-3 transition-all bg-primary/5 px-6 py-3 rounded-xl hover:bg-primary hover:text-white"
-          >
+
+        {showConsult && (
+          <button type="button" onClick={() => setShowModal(true)} className="khb-svc-cta">
             Konsultasi {service.title}
-            <ArrowRight size={18} />
+            <ArrowRight size={15} />
           </button>
         )}
       </div>
