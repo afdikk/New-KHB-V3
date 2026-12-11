@@ -1,0 +1,420 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   TAMPILAN CHAT — DESKTOP & TABLET
+   ──────────────────────────────────────────────────────────────────────────
+   Menyamakan bahasa visual layar percakapan dengan gerbang identitas yang
+   baru: app bar hijau gelap, kanvas bertekstur, balon bergaya kartu.
+
+   Aturan di sini HANYA untuk layar ≥ 641px. Varian ponsel sudah diatur
+   `mobile-chat.css` (dibatasi `pointer: coarse`), jadi tidak bertabrakan.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 641px) {
+  /* ══ APP BAR PERCAKAPAN ═════════════════════════════════════════════════ */
+  .pc-head.pc-head-app {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px 16px;
+    color: #fff;
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, 0) 58%),
+      linear-gradient(
+        135deg,
+        var(--green) 0%,
+        color-mix(in srgb, var(--green) 78%, var(--green-dark)) 55%,
+        color-mix(in srgb, var(--green-dark) 92%, #000) 100%
+      );
+    border-bottom: 0;
+    isolation: isolate;
+  }
+  /* Tekstur titik halus. */
+  .pc-head.pc-head-app::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, .16) 1px, transparent 1px);
+    background-size: 15px 15px;
+    opacity: .4;
+    mask-image: linear-gradient(150deg, #000 0%, transparent 72%);
+    -webkit-mask-image: linear-gradient(150deg, #000 0%, transparent 72%);
+  }
+
+  .pc-head-app .pc-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: #fff;
+    color: var(--green-dark);
+    box-shadow: 0 6px 16px rgba(4, 32, 18, .26);
+  }
+  .pc-head-app .pc-head-copy strong {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+    color: #fff;
+  }
+  .pc-head-app .pc-status {
+    font-size: 11px;
+    color: rgba(255, 255, 255, .78);
+  }
+  .pc-head-app .pc-status i {
+    background: #86efac;
+    box-shadow: 0 0 0 3px rgba(134, 239, 172, .28);
+    animation: pc-live 2.4s ease-in-out infinite;
+  }
+  @keyframes pc-live {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.75); }
+  }
+
+  /* Tombol kaca di app bar. */
+  .pc-head-app .pc-back,
+  .pc-head-app .pc-new {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(255, 255, 255, .13);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .pc-head-app .pc-back:hover,
+  .pc-head-app .pc-new:hover {
+    background: rgba(255, 255, 255, .24);
+  }
+  .pc-head-app .pc-back:active,
+  .pc-head-app .pc-new:active {
+    transform: scale(.93);
+  }
+  .pc-head-app .pc-back svg,
+  .pc-head-app .pc-new svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* ══ KANVAS PERCAKAPAN ══════════════════════════════════════════════════ */
+  .pc-body {
+    padding: 22px 24px;
+    gap: 14px;
+    background-color: #f3f7f4;
+    background-image:
+      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--green) 7%, transparent) 0%, transparent 55%),
+      radial-gradient(rgba(15, 23, 42, .04) 1px, transparent 1px);
+    background-size: 100% 100%, 18px 18px;
+  }
+
+  /* ══ BALON PESAN ════════════════════════════════════════════════════════ */
+  .pc-msg {
+    gap: 10px;
+  }
+  .pc-bubble {
+    padding: 13px 17px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.68;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+  }
+  /* Balon bot: kartu putih dengan sudut "ekor" di kiri atas. */
+  .pc-msg.bot .pc-bubble {
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .055);
+    border-top-left-radius: 5px;
+    color: var(--ink);
+  }
+  /* Balon pengguna: gradien merek dengan ekor di kanan atas. */
+  .pc-msg.user .pc-bubble {
+    background-image: linear-gradient(
+      135deg,
+      var(--green) 0%,
+      color-mix(in srgb, var(--green) 82%, var(--green-dark)) 100%
+    );
+    border: 0;
+    border-top-right-radius: 5px;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--green) 24%, transparent);
+    color: #fff;
+  }
+  .pc-msg-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #fff;
+    color: var(--green-dark);
+    border: 1px solid rgba(15, 23, 42, .06);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .06);
+  }
+  .pc-bubble-meta {
+    font-size: 10px;
+    letter-spacing: .2px;
+    opacity: .75;
+  }
+
+  /* ══ LAYAR SAMBUTAN ═════════════════════════════════════════════════════ */
+  .pc-hello {
+    padding: 12px 8px 20px;
+  }
+  .pc-hello-hero {
+    max-width: 620px;
+    margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pc-hello-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--green) 20%, #fff);
+    color: var(--green-dark);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .05);
+  }
+  .pc-hello-tag i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent);
+    animation: pc-live 2.4s ease-in-out infinite;
+  }
+  .pc-hello-hero h2 {
+    margin: 18px 0 9px;
+    font-family: var(--display, var(--font));
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .pc-hello-hero p {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .pc-hello-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 18px;
+  }
+  .pc-hello-chips span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .06);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .04);
+  }
+  .pc-hello-chips i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  /* Ilustrasi dengan dua cincin memancar. */
+  .pc-hello-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 168px;
+    height: 168px;
+    margin: 20px 0 4px;
+  }
+  .pc-hello-glow {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--green) 18%, transparent) 0%, transparent 68%);
+  }
+  .pc-hello-art::before,
+  .pc-hello-art::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--green) 16%, transparent);
+  }
+  .pc-hello-art::before {
+    inset: 14px;
+  }
+  .pc-hello-art::after {
+    inset: 0;
+    border-color: color-mix(in srgb, var(--green) 9%, transparent);
+  }
+  .pc-hello-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    border-radius: 24px;
+    background: #fff;
+    color: var(--green-dark);
+    font-family: var(--display, var(--font));
+    font-size: 30px;
+    font-weight: 800;
+    box-shadow:
+      0 12px 30px rgba(15, 23, 42, .1),
+      0 0 0 1px rgba(15, 23, 42, .04);
+  }
+
+  /* ══ PERTANYAAN PEMBUKA ═════════════════════════════════════════════════ */
+  .pc-starters {
+    padding: 0;
+    margin-top: 4px;
+  }
+  /* Setelah ada pesan, saran pembuka disembunyikan agar tidak mendorong
+     percakapan ke atas. (Sebelumnya aturan ini hanya ada untuk ponsel.) */
+  .pc-shell.has-messages .pc-starters {
+    display: none;
+  }
+  .pc-starters-label {
+    margin-bottom: 10px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    text-align: center;
+  }
+  .pc-starters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+  .pc-starters-grid button {
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink-2);
+    text-align: left;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .pc-starters-grid button:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--green) 30%, #fff);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, .08);
+    color: var(--green-dark);
+  }
+  .pc-starters-grid button:active {
+    transform: scale(.985);
+  }
+
+  /* ══ BILAH INPUT ════════════════════════════════════════════════════════ */
+  .pc-input-bar {
+    padding: 14px 20px 18px;
+    gap: 9px;
+    background: #fff;
+    border-top: 1px solid rgba(15, 23, 42, .06);
+  }
+  .pc-input-bar input {
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(15, 23, 42, .09);
+    background: #f6f9f7;
+    font-size: 13.5px;
+    color: var(--ink);
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .pc-input-bar input::placeholder {
+    color: var(--muted-2);
+  }
+  .pc-input-bar input:focus {
+    outline: none;
+    border-color: var(--green);
+    background: #fff;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 11%, transparent);
+  }
+  .pc-send {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-image: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--green) 30%, transparent);
+    color: #fff;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .pc-send:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px color-mix(in srgb, var(--green) 36%, transparent);
+  }
+  .pc-send:active:not(:disabled) {
+    transform: scale(.92);
+  }
+  .pc-send svg {
+    width: 19px;
+    height: 19px;
+  }
+  .pc-input-bar .mic-button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: #f6f9f7;
+    color: var(--ink-2);
+    transition: background .15s ease, color .15s ease;
+  }
+  .pc-input-bar .mic-button:hover {
+    background: color-mix(in srgb, var(--green) 9%, #fff);
+    color: var(--green-dark);
+  }
+
+  /* ══ LAYAR RIWAYAT ══════════════════════════════════════════════════════ */
+  .pc-head-history {
+    color: #fff;
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, 0) 58%),
+      linear-gradient(
+        135deg,
+        var(--green) 0%,
+        color-mix(in srgb, var(--green) 78%, var(--green-dark)) 55%,
+        color-mix(in srgb, var(--green-dark) 92%, #000) 100%
+      );
+    border-bottom: 0;
+  }
+  .pc-head-history strong,
+  .pc-head-history span {
+    color: #fff;
+  }
+  .pc-head-history .pc-back,
+  .pc-head-history .pc-new {
+    border: 1px solid rgba(255, 255, 255, .22);
+    background: rgba(255, 255, 255, .13);
+    color: #fff;
+  }
+}
+
+/* Hormati preferensi gerak minimal. */
+@media (prefers-reduced-motion: reduce) {
+  .pc-head-app .pc-status i,
+  .pc-hello-tag i {
+    animation: none !important;
+  }
+}

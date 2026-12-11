@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { cmsService } from "../services/api";
 import { Skeleton } from "./shared/Skeleton";
 import { EcosystemSkeleton } from "./shared/CommonSkeletons";
+import "../styles/sections.css";
 
 export default function Ecosystem() {
   const [cmsData, setCmsData] = useState<{ title: string; subtitle: string; image?: string; items: any[] } | null>(null);
@@ -132,24 +133,20 @@ export default function Ecosystem() {
               </p>
             </motion.div>
 
-            <div className="space-y-6">
+            <div className="space-y-4">
               {items.map((item, idx) => (
                 <motion.div
                   key={idx}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="group bg-white p-6 md:p-8 rounded-[2rem] border border-transparent shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:border-primary/20 hover:-translate-y-2 transition-all duration-300 flex flex-col sm:flex-row gap-6 md:gap-8 items-start"
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ delay: Math.min(idx * 0.08, 0.3), duration: 0.4 }}
+                  className="khb-eco-card"
                 >
-                  <div className="w-16 h-16 rounded-full bg-slate-50 border border-slate-100 group-hover:bg-primary group-hover:border-primary group-hover:text-white text-slate-500 flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm group-hover:shadow-primary/25 group-hover:shadow-lg">
-                    {item.icon}
-                  </div>
+                  <div className="khb-eco-ico">{item.icon}</div>
                   <div>
-                    <h4 className="text-xl font-bold text-dark mb-3 group-hover:text-primary transition-colors">{item.title}</h4>
-                    <p className="text-slate-500 leading-relaxed text-sm md:text-base">
-                      {item.desc}
-                    </p>
+                    <h4>{item.title}</h4>
+                    <p>{item.desc}</p>
                   </div>
                 </motion.div>
               ))}

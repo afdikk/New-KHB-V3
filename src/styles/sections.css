@@ -1,0 +1,558 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   BAGIAN BERANDA — Workflow, Ecosystem, Gallery, CTA
+   ──────────────────────────────────────────────────────────────────────────
+   Dipakai di halaman pengguna biasa. Semua kelas berawalan `khb-` agar tidak
+   bertabrakan dengan utilitas Tailwind yang sudah ada.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Label kecil di atas judul bagian ─────────────────────────────────── */
+.khb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-primary, #16a34a) 9%, #fff);
+  border: 1px solid color-mix(in srgb, var(--color-primary, #16a34a) 18%, #fff);
+  color: var(--color-primary, #15803d);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+.khb-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #16a34a) 16%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   WORKFLOW — garis waktu bersambung
+   ══════════════════════════════════════════════════════════════════════════ */
+.khb-flow {
+  position: relative;
+  padding: 76px 0;
+  background:
+    radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--color-primary, #16a34a) 7%, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, #f7faf8 0%, #fff 100%);
+  overflow: hidden;
+}
+
+.khb-flow-head {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 44px;
+}
+.khb-flow-title {
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.14;
+  color: var(--color-dark, #16132f);
+  margin: 0 0 10px;
+}
+.khb-flow-sub {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #64748b;
+  max-width: 52ch;
+  margin: 0;
+}
+.khb-flow-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 13px 20px;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background-image: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  box-shadow: 0 12px 24px rgba(22, 163, 74, .28);
+  transition: transform .15s ease, box-shadow .15s ease;
+  white-space: nowrap;
+}
+.khb-flow-cta:active {
+  transform: scale(.98);
+}
+
+.khb-flow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  position: relative;
+}
+
+.khb-flow-item {
+  position: relative;
+  padding-left: 0;
+}
+
+.khb-step-link {
+  text-decoration: none;
+  display: block;
+}
+
+.khb-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px 15px 15px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, .055);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.khb-step:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-primary, #16a34a) 26%, #fff);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, .08);
+}
+
+/* Nomor bulat. */
+.khb-step-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary, #16a34a) 10%, #fff);
+  color: var(--color-primary, #15803d);
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  border: 1px solid color-mix(in srgb, var(--color-primary, #16a34a) 20%, #fff);
+}
+
+/* Ikon kotak. */
+.khb-step-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #f6f9f7;
+  color: var(--color-primary, #15803d);
+  transition: background .18s ease, color .18s ease;
+}
+.khb-step:hover .khb-step-ico {
+  background: color-mix(in srgb, var(--color-primary, #16a34a) 12%, #fff);
+}
+
+.khb-step-body {
+  flex: 1;
+  min-width: 0;
+}
+.khb-step-body h3 {
+  margin: 0 0 2px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  color: var(--color-dark, #16132f);
+  line-height: 1.3;
+}
+.khb-step-body p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #64748b;
+}
+
+.khb-step-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-primary, #16a34a) 10%, #fff);
+  color: var(--color-primary, #15803d);
+  transition: transform .18s ease;
+}
+.khb-step-link:hover .khb-step-go {
+  transform: translateX(3px);
+}
+
+/* Langkah terakhir: kartu hijau penuh. */
+.khb-step.is-final {
+  background-image: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  border-color: transparent;
+  box-shadow: 0 14px 30px rgba(22, 163, 74, .28);
+}
+.khb-step.is-final .khb-step-num {
+  background: rgba(255, 255, 255, .2);
+  border-color: rgba(255, 255, 255, .3);
+  color: #fff;
+}
+.khb-step.is-final .khb-step-ico {
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+}
+.khb-step.is-final .khb-step-body h3 {
+  color: #fff;
+}
+.khb-step.is-final .khb-step-body p {
+  color: rgba(255, 255, 255, .86);
+}
+.khb-step.is-final .khb-step-go {
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+}
+
+/* Garis penghubung antar kartu (hanya di ponsel, karena kartunya bertumpuk). */
+@media (max-width: 767px) {
+  .khb-flow {
+    padding: 56px 0;
+  }
+  .khb-flow-head {
+    margin-bottom: 30px;
+    gap: 16px;
+  }
+  .khb-flow-cta {
+    width: 100%;
+    padding: 14px 18px;
+  }
+  .khb-flow-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 32px;
+    top: calc(100% - 2px);
+    width: 2px;
+    height: 14px;
+    background: color-mix(in srgb, var(--color-primary, #16a34a) 20%, #fff);
+    border-radius: 2px;
+  }
+  .khb-step {
+    padding: 13px 15px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+  .khb-step-num {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+  .khb-step-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .khb-step-body h3 {
+    font-size: 13.5px;
+  }
+  .khb-step-body p {
+    font-size: 11.5px;
+  }
+}
+
+/* Layar lebar: dua kolom supaya tidak memanjang. */
+@media (min-width: 768px) {
+  .khb-flow-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .khb-flow-cta {
+    align-self: flex-end;
+    flex: none;
+  }
+  .khb-flow-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ECOSYSTEM — kartu pilar dengan nomor besar
+   ══════════════════════════════════════════════════════════════════════════ */
+.khb-eco-card {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, .055);
+  box-shadow: 0 3px 14px rgba(15, 23, 42, .05);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  overflow: hidden;
+}
+.khb-eco-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background-image: linear-gradient(180deg, #22c55e, #15803d);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.khb-eco-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-primary, #16a34a) 24%, #fff);
+  box-shadow: 0 16px 34px rgba(15, 23, 42, .09);
+}
+.khb-eco-card:hover::before {
+  opacity: 1;
+}
+.khb-eco-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--color-primary, #16a34a) 9%, #fff);
+  color: var(--color-primary, #15803d);
+  transition: background .2s ease, color .2s ease;
+}
+.khb-eco-card:hover .khb-eco-ico {
+  background-image: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+}
+.khb-eco-card h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.35px;
+  color: var(--color-dark, #16132f);
+}
+.khb-eco-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #64748b;
+}
+
+@media (max-width: 767px) {
+  .khb-eco-card {
+    flex-direction: column;
+    gap: 13px;
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .khb-eco-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+  .khb-eco-card h4 {
+    font-size: 15.5px;
+  }
+  .khb-eco-card p {
+    font-size: 12px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   GALLERY — korsel geser di ponsel
+   ══════════════════════════════════════════════════════════════════════════ */
+.khb-gallery-empty {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 46px 24px;
+  border-radius: 22px;
+  background:
+    radial-gradient(70% 90% at 50% 0%, color-mix(in srgb, var(--color-primary, #16a34a) 7%, transparent) 0%, transparent 70%),
+    #f8faf9;
+  border: 1px dashed color-mix(in srgb, var(--color-primary, #16a34a) 22%, #e2e8f0);
+  text-align: center;
+}
+.khb-gallery-empty-ico {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-primary, #15803d);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .07);
+}
+.khb-gallery-empty strong {
+  display: block;
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-dark, #16132f);
+}
+.khb-gallery-empty span {
+  font-size: 12.5px;
+  color: #64748b;
+  max-width: 34ch;
+  line-height: 1.6;
+}
+.khb-gallery-empty-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid color-mix(in srgb, var(--color-primary, #16a34a) 24%, #e2e8f0);
+  color: var(--color-primary, #15803d);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .15s ease, background .15s ease;
+}
+.khb-gallery-empty-link:active {
+  transform: scale(.97);
+  background: color-mix(in srgb, var(--color-primary, #16a34a) 8%, #fff);
+}
+
+@media (max-width: 767px) {
+  .khb-gallery-empty {
+    padding: 34px 20px;
+    border-radius: 18px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CTA AKHIR — kartu gelap dengan sorot merek
+   ══════════════════════════════════════════════════════════════════════════ */
+.khb-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 56px 40px;
+  border-radius: 30px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(34, 197, 94, .28) 0%, transparent 62%),
+    radial-gradient(70% 80% at 0% 100%, rgba(79, 70, 229, .24) 0%, transparent 62%),
+    linear-gradient(150deg, #1e1b4b 0%, #16132f 65%, #0f0d24 100%);
+}
+.khb-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 90% at 40% 10%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(70% 90% at 40% 10%, #000 0%, transparent 78%);
+  opacity: .65;
+}
+.khb-cta-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 16px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .18);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #86efac;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.khb-cta h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display, "Outfit", sans-serif);
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.1;
+  color: #fff;
+}
+.khb-cta p {
+  margin: 0 auto 30px;
+  max-width: 48ch;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, .72);
+}
+.khb-cta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  justify-content: center;
+}
+.khb-cta-primary,
+.khb-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 26px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.khb-cta-primary {
+  color: #fff;
+  background-image: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  box-shadow: 0 14px 30px rgba(34, 197, 94, .34);
+}
+.khb-cta-ghost {
+  color: #fff;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(255, 255, 255, .2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.khb-cta-primary:active,
+.khb-cta-ghost:active {
+  transform: scale(.98);
+}
+
+@media (max-width: 767px) {
+  .khb-cta {
+    padding: 36px 22px;
+    border-radius: 22px;
+  }
+  .khb-cta p {
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .khb-cta-actions {
+    width: 100%;
+  }
+  .khb-cta-primary,
+  .khb-cta-ghost {
+    width: 100%;
+    padding: 15px 20px;
+  }
+}
+@media (min-width: 768px) {
+  .khb-cta-actions {
+    flex-direction: row;
+  }
+}
+
+/* Hormati preferensi gerak minimal. */
+@media (prefers-reduced-motion: reduce) {
+  .khb-step,
+  .khb-eco-card,
+  .khb-step-go {
+    transition: none !important;
+  }
+}

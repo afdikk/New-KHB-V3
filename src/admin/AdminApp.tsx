@@ -17,6 +17,7 @@ import './styles/legal.css';
 import './styles/modern.css';
 // Terakhir: penyempurnaan khusus ponsel (semua aturan dibatasi max-width: 640px).
 import './styles/mobile-chat.css';
+import './styles/chat-desktop.css';
 
 import LoginPage from './pages/LoginPage';
 import ForgotPage from './pages/ForgotPage';

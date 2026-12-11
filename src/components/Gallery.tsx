@@ -1,9 +1,10 @@
 import { motion, AnimatePresence } from "motion/react";
 import { GalleryGridSkeleton } from "./shared/GallerySkeletons";
-import { ArrowUpRight, Info, Loader2 } from "lucide-react";
+import { ArrowUpRight, ImageIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { cmsService } from "../services/api";
+import "../styles/sections.css";
 
 interface GalleryImage {
   id: string | number;
@@ -119,8 +120,19 @@ export default function Gallery() {
         </motion.div>
         
         {images.length === 0 && (
-          <div className="text-center py-20 bg-slate-50 rounded-[2rem]">
-            <p className="text-slate-400 italic">Dokumentasi kegiatan akan segera hadir.</p>
+          <div className="khb-gallery-empty">
+            <span className="khb-gallery-empty-ico" aria-hidden="true">
+              <ImageIcon size={22} />
+            </span>
+            <strong>Dokumentasi segera hadir</strong>
+            <span>
+              Foto kegiatan komunitas sedang kami siapkan. Sementara itu, Anda tetap bisa mengikuti
+              agenda terdekat lewat halaman Events.
+            </span>
+            <Link to="/events" className="khb-gallery-empty-link">
+              Lihat Agenda Kegiatan
+              <ArrowUpRight size={15} />
+            </Link>
           </div>
         )}
       </div>

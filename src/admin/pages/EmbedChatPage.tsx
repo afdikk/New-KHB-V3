@@ -17,22 +17,13 @@ export default function EmbedChatPage() {
   return (
     <div className={`embed-page${chrome ? ' with-chrome' : ''}`}>
       <div className="embed-frame">
-        {chrome ? (
-          <header className="embed-head">
-            <span className="embed-avatar">✦</span>
-            <div>
-              <strong>Asisten Halal KHB</strong>
-              <span>RAG · pengetahuan umum</span>
-            </div>
-          </header>
-        ) : null}
-        {/* chrome=1: halaman embed penuh → gerbang dua kolom di desktop.
-            chrome=0: dipasang di panel launcher yang sempit → tetap satu kolom.
-            Logo besar hanya dipakai bila induk tidak punya header sendiri. */}
+        {/* chrome=0 dipakai launcher di landing: header milik launcher yang
+            tampil, jadi app bar di dalam iframe disembunyikan agar tidak dobel.
+            chrome=1 (halaman embed penuh) memakai app bar hijau milik chat. */}
         <PublicChat
           slug={store}
           compact={!chrome}
-          showHeader={false}
+          showHeader={chrome}
           showHeroMark={chrome}
         />
       </div>
