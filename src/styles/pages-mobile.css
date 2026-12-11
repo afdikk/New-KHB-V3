@@ -224,8 +224,50 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   PONSEL
+   HERO KONTAK — pita latar selebar layar (bukan kartu)
    ══════════════════════════════════════════════════════════════════════════ */
+.khb-contact-hero {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  /* Tanpa sudut membulat, bayangan, atau batas lebar: murni latar. */
+  border-radius: 0;
+  box-shadow: none;
+  isolation: isolate;
+}
+/* Sorot merek di kanan agar latar tidak terasa datar. */
+.khb-contact-hero-glow {
+  position: absolute;
+  z-index: 1;
+  top: -45%;
+  right: 4%;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 197, 94, .22) 0%, rgba(34, 197, 94, 0) 68%);
+  pointer-events: none;
+}
+.khb-contact-hero-copy {
+  max-width: 620px;
+}
+
+@media (min-width: 768px) {
+  .khb-contact-hero {
+    height: 360px;
+  }
+}
+
+@media (max-width: 767px) {
+  .khb-contact-hero {
+    height: 260px;
+  }
+  .khb-contact-hero-glow {
+    width: 260px;
+    height: 260px;
+    top: -32%;
+    right: -10%;
+  }
+}
 @media (max-width: 767px) {
   .khb-page-hero {
     padding: 84px 0 44px;
@@ -322,19 +364,9 @@
     padding-top: 0 !important;
   }
 
-  /* ── Halaman Kontak: hero gambar tinggi dikurangi di ponsel ── */
-  /* Hero Kontak: blok gelap dibuat lebih ringkas agar tidak menyisakan
-     ruang kosong besar di atas dan bawah teks. */
-  .khb-contact-hero {
-    height: 46vh !important;
-    min-height: 300px;
-    border-radius: 0 0 26px 26px;
-  }
-
   /* Elemen dekoratif di halaman Kontak menonjol keluar layar dan membuat
      halaman bisa digeser mendatar. Dipangkas hanya di ponsel. */
-  #contact-form,
-  .khb-contact-hero {
+  #contact-form {
     overflow: hidden;
   }
 
